@@ -1,0 +1,61 @@
+% Section VI: what the RK policy does on the hardware wheel, why, how it was chosen, and its runs on a Raspberry Pi 4B.
+\section{Results of the RK Policy}
+\label{sec:results}
+All numbers are from CPU MuJoCo with the official motor curves, the noise-free policy and, unless stated, \SI{10}{kg} and the \SI{34}{rad/s} wheel (Table~\ref{tab:final}, Figs.~\ref{fig:frames} and~\ref{fig:final}). Top speed with \SI{10}{kg} is the mean speed 6 to \SI{10}{s} after an \SI{8}{m/s} request; unloaded it is the best one-second average of a \SI{12}{s} run, the public leaderboard's measure. The tracking rows and the curves of Fig.~\ref{fig:gate} are means from 2.5 to \SI{12}{s} and read about \SI{0.3}{m/s} lower.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/final_frames.jpg}
+\caption{The RK policy in the evaluator with \SI{10}{kg} (orange box). From left: two phases of the sprint stride at an \SI{8}{m/s} request, with wheels in the air; a side-step at \SI{1}{m/s}; the climb of a \SI{15}{\degree} slope.}
+\label{fig:frames}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_final.pdf}
+\caption{RK policy. (a) Top speed against the wheel's top speed: it follows the rim speed (dashed) at a nearly constant distance. (b) Uphill speed on slopes of 15 and \SI{25}{\degree} for a stand, a \SI{3}{m/s} and an \SI{8}{m/s} request, on the \SI{34}{rad/s} wheel. (c) The last five candidates: speed held at a \SI{3}{m/s} request (dashed line) on flat ground and on a \SI{15}{\degree} slope, and falls in 18 runs on a \SI{25}{\degree} slope.}
+\label{fig:final}
+\end{figure*}
+
+\begin{table}[t]
+\caption{RK policy in simulation (\SI{34}{rad/s} wheel unless stated)}
+\label{tab:final}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.56\columnwidth}cc@{}}
+\toprule
+Measure & \SI{10}{kg} & unloaded \\
+\midrule
+Top speed, \SI{8}{m/s} asked (m/s) & 5.08 & 6.11 \\
+Same on the official \SI{40}{rad/s} wheel (m/s) & 5.43 & 6.52 \\
+Speed at 3 / \SI{4}{m/s} asked (m/s) & 3.27 / 4.06 & 3.27 / 3.96 \\
+Side-step, \SI{1}{m/s} asked (m/s) & 0.91 & 0.95 \\
+Turn on the spot, \SI{1.5}{rad/s} asked (rad/s) & 1.28 & 1.30 \\
+\SI{15}{\degree} slope, \SI{3}{m/s} asked (m/s) & 2.11 & 2.08 \\
+Creep when told to stand on \SI{15}{\degree} (m/s) & 0.20 & 0.29 \\
+Falls on \SI{25}{\degree}, grip 0.6, 9 to \SI{11}{kg} & 0 of 18 & -- \\
+Falls in realistic trials & 1 of 105 & -- \\
+Steered dashes / \SI{250}{N} pushes / joystick courses & \multicolumn{2}{c}{30/30, 15/15, 14/15} \\
+Harder side shoves survived; recovery (s) & 4/4; 0.56 & -- \\
+Step to \SI{3}{m/s}: overshoot (m/s) & 0.67 & -- \\
+Tilt in a 0 to \SI{3}{m/s} step & \SI{5.3}{\degree} & -- \\
+Joint speed / position limit violations & 0.21\% / 0\% & -- \\
+Cost of transport at \SI{3}{m/s} & 0.61$^{a}$ & -- \\
+Training noise (mean action std) & \multicolumn{2}{c}{0.25} \\
+\bottomrule
+\multicolumn{3}{@{}L{0.95\columnwidth}@{}}{$^{a}$ 0.35 on the official wheel. The difference is the extra joint damping that models the slower wheel (\ref{eq:wheel}), not the policy.}
+\end{tabular}
+\end{table}
+
+\textbf{Speed.} With \SI{10}{kg} the policy holds 5.01, 5.08 and \SI{5.15}{m/s} on wheels of 33, 34 and \SI{35}{rad/s}, 1.7 times the rim speed, and \SI{5.43}{m/s} on the official wheel. Top speed changes by \SI{0.07}{m/s} per rad/s of wheel speed, close to the wheel radius of \SI{0.086}{m}: by (\ref{eq:budget}) the legs add a nearly constant 2.0 to \SI{2.2}{m/s} to the rim speed, whatever the wheel (Fig.~\ref{fig:final}a). In the tracking rows at an \SI{8}{m/s} request (Fig.~\ref{fig:gate}) the payload costs \SI{0.7}{m/s} (4.78 against \SI{5.46}{m/s}): it is 44\% of the robot's mass, and the knee already peaks at 72 to \SI{75}{N\,m} of its \SI{80}{N\,m}. Top speed needs the top request: asked for \SI{5}{m/s} the robot runs \SI{4.57}{m/s}, so the dash should be driven at \SI{8}{m/s}.
+
+\textbf{Tracking and agility.} Requests of 2 and \SI{4}{m/s} are met within \SI{0.13}{m/s}. A \SI{3}{m/s} request sits just above the rim speed of \SI{2.92}{m/s}, where rolling turns into striding; it is overrun by \SI{0.27}{m/s}, and a step to it overshoots by \SI{0.67}{m/s} and does not settle within the \SI{8}{s} of the scorecard's test. Side-steps reach \SI{0.91}{m/s} and turns on the spot \SI{1.28}{rad/s}, close to the slow teacher's 0.93 and \SI{1.28}{rad/s}: the other two teachers cost no agility. A side-step is a stepping gait, because the wheels cannot roll sideways.
+
+\textbf{Slopes (Fig.~\ref{fig:final}b).} A slope of angle $\theta$ can be held only if the grip $\mu\ge\tan\theta$; for \SI{25}{\degree}, $\tan\theta=0.47$, below the grip of 0.6 in the hidden test. The policy climbs \SI{15}{\degree} at \SI{2.11}{m/s} and did not fall in 18 runs on \SI{25}{\degree} with 9, 10 and \SI{11}{kg}. Told to stand, it creeps 0.20 to \SI{0.29}{m/s} on \SI{15}{\degree} and 0.32 to \SI{0.50}{m/s} on \SI{25}{\degree} in our probe (the hidden evaluation allows \SI{0.3}{m/s}, and our probe read lower than it on an earlier upload). It cannot sprint uphill: an \SI{8}{m/s} request on \SI{25}{\degree} slides back at \SI{0.9}{m/s}.
+
+\textbf{Robustness.} One fall in 105 realistic trials; it was the front and rear wheel of one side touching in a joystick course. Every fall in the realistic trials of the three-teacher runs was this contact; no robot tipped sideways.
+
+\textbf{Choosing among siblings (Fig.~\ref{fig:final}c).} The two-teacher student overran \SI{3}{m/s} by \SI{0.5}{m/s} on the hardware wheel. A loose pull (\code{ft\_27}) fixed that and lost the slopes: \SI{0.00}{m/s} on \SI{15}{\degree} and falls on \SI{25}{\degree}. The full pull (\code{ft\_29}) kept the slopes and most of the overrun. Adding \code{ft\_27} as a mid teacher cut the overrun from 0.36 to \SI{0.18}{m/s} (\code{ft\_31}) and \SI{0.27}{m/s} (\code{ft\_32}) with the slopes intact. We chose \code{ft\_32} m499 over \code{ft\_31} m499 because \code{ft\_31} fell once in 18 runs on the steep slope and \code{ft\_32} never; their realistic trials (1 and 3 falls in 105) do not separate them.
+
+Section~\ref{sec:pi} gives the runs of the RK policy on a Raspberry Pi~4B.

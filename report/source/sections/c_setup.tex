@@ -1,0 +1,74 @@
+% Appendix C: training setup (randomization, PPO, compute), the worlds of the second code line, and the timeline.
+\section{Training Setup, Worlds and Timeline}
+\label{app:setup}
+\textbf{PPO.} rsl-rl PPO \cite{rsl_rl,schulman2017ppo,schulman2015gae} with 48 steps per robot and update, 4 mini-batches, an adaptive learning rate (KL target 0.01, $10^{-5}$ at every warm start), mirrored samples \cite{mittal2024symmetry} and no entropy bonus in the capped runs. An episode that runs out of time is valued from its true final state. Episodes last \SI{20}{s}; a fall, a trunk contact or a self-contact ends one. Table~\ref{tab:dr} gives the randomization of the final runs.
+
+\begin{table}[t]
+\caption{Randomization in the final runs}
+\label{tab:dr}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.30\columnwidth}L{0.64\columnwidth}@{}}
+\toprule
+Payload & 9 to \SI{11}{kg} on a strap, $\pm\SI{7}{cm}$ sideways, 0 to \SI{14}{cm} up; one episode in four unloaded \\
+Pushes & \SI{250}{N} for 0.08 to \SI{0.12}{s}, 80\% from the side \\
+Motor strength & 0.85 to 1.05 per joint; battery ratio 0.86 to 1.0 on all motors \\
+PD gains & $\times$0.85 to 1.15 \\
+Latency & legs 5 to \SI{25}{ms}, wheels 0 to \SI{20}{ms} \\
+Wheel top speed & 33 to \SI{35}{rad/s} per robot \\
+Turf grip & dry 0.45 to 0.80, damp 0.30 to 0.60 \\
+Rolling resistance & 0.002 to 0.010; wheel drag 0.2 to 0.4 \\
+Sensors, body & encoder offsets, trunk inertia, leg joint friction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/terrain_strip.png}
+\caption{Height maps of five tile types of the training world at difficulty row 10 of 20 (\SI{24}{m} squares; the cross marks the spawn point). Rows raise obstacle height, slope and roughness; robots move up a row after covering enough distance and down after failing.}
+\label{fig:terrain}
+\end{figure*}
+
+\textbf{Compute.} Runs with 1024 robots train on one laptop GPU (RTX 4060, \SI{8}{GB}) at about \SI{6}{s} per iteration; the long stages used 4096 robots on rented GPUs. Scoring one checkpoint takes about 40 minutes on 14 CPU cores.
+
+\textbf{Worlds of the second code line.} CaT, the richer critic and the off-policy runs were trained in their own world, which went through five versions (Table~\ref{tab:env}). Each change fixed a measured mismatch. V3 added load-dependent sinkage for grass, $z=z_\text{ref}(F/F_\text{ref})^{2/(2n+1)}$ with wheel load $F$, soil exponent $n$ and $z_\text{ref}$ of 2 to \SI{8}{mm}, because the simulator sinks a light and a heavy wheel equally. An audit of V3 and V4 found three ways in which the world stole speed: grass drag acted on wheels in the air, battery sag scaled the legs as well as the wheels, and rolling resistance was counted twice (0.18 to 0.32 against 0.10 to 0.15 for real grass). V5 fixes all three. Its slopes stop at \SI{20}{\degree} because a grip of 0.45 holds only $\arctan 0.45=\SI{24.2}{\degree}$.
+
+\begin{table}[t]
+\caption{World versions of the second code line}
+\label{tab:env}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lL{0.86\columnwidth}@{}}
+\toprule
+V1 & organizers' world: flat, rough, \SI{25}{\degree} slopes, \SI{2}{m} drops; grip 0.04 to 1.5; \SI{50}{m} border \\
+V2 & football pitch: 45\% pitch grass, soft turf contact, drops removed \\
+V3 & dry wild grass, bumps, kerbs, stairs; soil sinkage and grass drag; 150 to \SI{350}{N} pushes; self-contact ends the episode \\
+V4 & marble and rubble columns, strapped 9 to \SI{11}{kg} payload, \SI{250}{N} pushes, battery sag \\
+V5 & grip ladder per surface (0.20 to 1.17), \SI{170}{m} border, kerbs \SI{10}{cm}, slopes \SI{20}{\degree}, payload 10 to \SI{14}{kg} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Timeline.} Table~\ref{tab:timeline} gives the progress in five steps; Fig.~\ref{fig:models} shows the models in the order in which they were built.
+
+\begin{table}[t]
+\caption{Timeline of progress (top speed with \SI{10}{kg})}
+\label{tab:timeline}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.17\columnwidth}L{0.52\columnwidth}L{0.25\columnwidth}@{}}
+\toprule
+Dates & Work & Outcome \\
+\midrule
+1--10 Nov & first policy; field stage & 3.06 to \SI{3.96}{m/s} \\
+11--20 Nov & sprint stage; robust fine-tune; stride; N-P3O & 5.64; 5.16 with no fall \\
+21--30 Nov & agile stage; CaT v11 to v13, critic, off-policy, wide actors & 4.79 with side-steps \\
+1--3 Dec & CaT v14; stability studies; teacher-student; gated students & 5.22 under the noise rule; 5.42 \\
+3--5 Dec & hardware wheel; three teachers & RK policy, 5.08 on that wheel \\
+\bottomrule
+\end{tabular}
+\end{table}

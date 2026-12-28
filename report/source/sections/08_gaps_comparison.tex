@@ -1,0 +1,35 @@
+% Sections VIII and IX: the sim-to-real gaps with the measure taken for each, and the RK policy against every other model.
+\section{Sim-to-Real Gap Coverage}
+\label{sec:gaps}
+The dash is run once, on hardware we have not touched. Table~\ref{tab:gaps} lists the gaps we expect, what we did about each, and the evidence. Two choices need a reason. \emph{Motor curve:} a bench curve of the leg motors, received on 21~November, gives 2 to 6 times the official torque at stride speeds (Appendix~\ref{app:limits}). Fast gaits transfer only when the actuator model is right \cite{shin2023hound,tao2026speed}, so we tested it: training half of the robots on the bench curve made the policy slower on both curves, and the hidden evaluation uses the official one. The RK policy is therefore trained on the official curve, the weaker of the two at stride speeds, and should have a torque reserve on the robot if the bench curve holds under load. \emph{Wheel:} we model the slower wheel by joint damping (\ref{eq:wheel}) because that is how the official constants set the top speed. If the real cause is supply voltage, the push at every wheel speed is the same and only the energy reading differs.
+
+\begin{table*}[t]
+\caption{Sim-to-real gaps, the measure taken for each, and the evidence (RK policy unless stated)}
+\label{tab:gaps}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.12\textwidth}L{0.43\textwidth}L{0.40\textwidth}@{}}
+\toprule
+Gap & Measure & Evidence \\
+\midrule
+Wheel top speed & each robot draws 33 to \SI{35}{rad/s}; a teacher tuned on that wheel; scoring at 33 to \SI{40}{rad/s} & 5.01 to \SI{5.43}{m/s} with \SI{10}{kg}, no fall on any wheel; overrun at \SI{3}{m/s} 0.51 to \SI{0.27}{m/s} \\
+Leg motors & official torque-speed clip; strength 0.85 to 1.05; gains $\pm15\%$; joint friction & fine-tunes with full-strength motors fell 33--51 of 105, randomized 4--11; 58 of 60 random builds stay up in 3-D \\
+Battery & sag scales every motor, 0.86 to 1.0 & no fall from 0.82 to 1.0 with the payload high; Pi run at 85\%: \SI{4.71}{m/s} \\
+Latency & 5 to \SI{25}{ms} on legs, 0 to \SI{20}{ms} on wheels; evaluator 10 to \SI{25}{ms} & gait unchanged up to \SI{40}{ms} of leg delay with \SI{10}{kg}; unloaded calm to \SI{10}{ms}, falls from \SI{40}{ms} \\
+Payload & 9 to \SI{11}{kg} on a strap, $\pm\SI{7}{cm}$ sideways and up to \SI{14}{cm} high; one episode in four unloaded & no fall with 9, 10 and \SI{11}{kg} on \SI{25}{\degree}; one failure case: low payload on a low battery above a \SI{5}{m/s} request \\
+Ground & turf grip 0.30 to 0.80, rolling resistance, marble, ramps, ledges; evaluator with its own turf & 1 fall in 105 realistic trials; Pi field trials 7 of 7; damp grass costs \SI{0.18}{s} in \SI{100}{m} \\
+Sensors & encoder offsets, IMU noise and bias; blind 6-frame history & open dashes: median drift 2.8 to \SI{3.8}{m} in \SI{100}{m} from gyro bias, 22 of 45 left the lane; with a steering driver 30 of 30 \\
+Pushes & \SI{250}{N} for 0.08 to \SI{0.12}{s}, 80\% from the side & 15 of 15 at \SI{250}{N}; in 3-D survived up to twice the required push \\
+Commands & reward on a smoothed command; noise 0.25; action-change charges & tilt \SI{5.3}{\degree} in a speed step; no filter at deployment \\
+Compute & plain MLP of 0.35~M weights, no recurrent state & 29 tests on a Raspberry Pi~4B without a fall (Section~\ref{sec:pi}); 0.04 to \SI{0.05}{ms} per decision on a laptop core \\
+Simulator quirks & limit charges; evaluator in separate code with a \SI{0.5}{ms} step & joint-position violations 0\%, joint-speed 0.21\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Comparison with the Other Models}
+\label{sec:comparison}
+Fig.~\ref{fig:models} places the RK policy among all models of the month; Appendix~\ref{app:models} describes each and gives the full table. Four readings follow.
+
+\emph{Speed alone does not decide.} With \SI{10}{kg} the wide actor (\SI{5.79}{m/s}) and the richer critic (\SI{5.53}{m/s}) are fastest, but the wide actor fell in 34\% of the realistic trials and the critic run cruises 0.2 to \SI{0.28}{m/s} slow at \SI{3}{m/s}. \emph{The noise rule removes most candidates.} Three policies train under 0.3: CaT v14 (0.28) and the two gated students (0.25); the single-teacher student sits on its ceiling of 0.30. \emph{Among these, the RK policy is as fast as the two-teacher student and the only one trained for the hardware wheel.} On the official wheel it holds \SI{5.43}{m/s} with \SI{10}{kg} and reaches \SI{6.52}{m/s} unloaded, against 5.22 and \SI{6.07}{m/s} for CaT v14. The four older policies we re-scored on wheels of 33 and \SI{35}{rad/s} lost 0.1 to \SI{0.5}{m/s} there and overran middle requests; the RK policy holds \SI{5.08}{m/s} with the slopes intact. \emph{It is also the only one with a measured envelope} (Table~\ref{tab:envelope}). \emph{A reward-free variant.} A wider student distilled by DAgger \cite{ross2011dagger} from three experts of both code lines, without a reward and routed by the request alone, reached \SI{5.12}{m/s} with \SI{10}{kg} on the hardware wheel and finished 23 of 29 Raspberry Pi tests without a fall. It was finished too late for the realistic trials and the slope probe, so we do not compare it further; the effect of routing by the request alone is measured on our own students in Table~\ref{tab:design}.

@@ -1,0 +1,36 @@
+% Section V: the reward of the final run, and how and why it changed over the month.
+\section{Reward: What Changed, When and Why}
+\label{sec:rewards}
+\textbf{Form.} The reward is a weighted sum of 53 terms (Table~\ref{tab:rewards} in Appendix~\ref{app:rewardlog} lists the main ones by group),
+\begin{equation}
+\begin{aligned}
+r_t&=\sum_i w_i\,f_i(c)\,r_i(s_t,a_t),\\
+f_i(c)&=1-(1-\phi_i)\,\mathrm{clip}\Big(\frac{c-2.5}{0.94},0,1\Big),
+\end{aligned}
+\label{eq:reward}
+\end{equation}
+where $f_i$ fades a term between a \SI{2.5}{m/s} request and the rim speed of \SI{3.44}{m/s}: below the rim speed the legs should stay quiet, above it they must move, so leg-motion charges fade to a floor $\phi_i$. Two rules hold in every stage. First, the reward follows a smoothed copy of the command, limited to \SI{2.5}{m/s^2} and \SI{8}{m/s^3}, while the actor reads the raw joystick. The policy learns its own ramp: the peak acceleration of a 0 to \SI{3}{m/s} step fell from 6.5 to \SI{1.75}{m/s^2}, with no filter at deployment. Second, a term is added only against a defect that we measured, and is judged against a twin run without it.
+
+\textbf{Where the speed came from.} Our first rewards used the usual kernel $r=\exp(-(c-v)^2/\sigma^2)$. A robot rolling at \SI{3}{m/s} under a \SI{5}{m/s} request earns $e^{-16}$ of it for $\sigma=\SI{0.5}{m/s}$: no pay and no slope to climb. On 11~November we added a term that grows linearly with $v$ up to $c$, paid the backward sweep of a grounded wheel, and asked half of the robots for 3.5 to \SI{8}{m/s}. Speed went from 4.06 to \SI{5.25}{m/s} in 150 iterations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.43\textwidth]{figures/fig_barrier.pdf}\hfill
+\includegraphics[width=0.55\textwidth]{figures/fig_tradeoff.pdf}
+\caption{The reward at work. Left: reward per second of the sprint policy at fixed requests (achieved speed in brackets); above \SI{5}{m/s} the speed pay flattens while the joint-speed, wheel-speed and joint-position charges grow, so running faster lowers the return. Right: top speed with \SI{10}{kg} against falls in 105 realistic trials for the main-line checkpoints; each arrow is one change of reward or training, from the run without it to the run with it. Changes that only add speed pay move up and to the right; realistic motors and a noise limit move down; the gated teachers reach the fast and safe corner.}
+\label{fig:barrier}
+\end{figure*}
+
+\textbf{Where it stops (Fig.~\ref{fig:barrier}, left).} Between 5 and \SI{6}{m/s} the speed terms gain 0.07 per second and the limit charges lose 0.44, so running faster lowers the return. Moving the wheel-speed line from 39 to \SI{43}{rad/s} bought \SI{6.05}{m/s} and 31 falls in 105 trials. We put the line back: the limit charges, our form of the actuator-aware training of \cite{shin2023hound}, are what keeps the stride legal.
+
+\textbf{The changes and their reasons (Fig.~\ref{fig:barrier}, right).} Appendix~\ref{app:rewardlog} lists the main changes with the reason and the result of each. Five lessons cover them.
+
+\emph{1) Robustness came from realistic motors, not from a torque charge.} Fine-tunes with full-strength motors fell 33 to 51 times in 105; with random motor strength, gains and latency, 4 to 11 times. The torque-margin charge added at the same time cost \SI{0.3}{m/s} and pushed joints to their position limits (8\% of steps), so it is now off for sprint requests.
+
+\emph{2) Hard limits stop the stride.} N-P3O \cite{lee2023np3o} drove limit violations to zero and the speed from 5.87 to \SI{4.13}{m/s}: the stride lives at the knee's speed limit, and a constraint with no budget forbids it.
+
+\emph{3) What is never asked and never priced does not appear.} The sprint policy could not side-step, turn on the spot or stand unloaded. Seven of eight such defects had two causes: training never sent those requests, and nothing priced the stance. A policy shows a behaviour only for commands it has trained on \cite{margolis2022wtw}. Requests, a wheel-placement charge and a landing bonus fixed them within 150 iterations, at a cost of \SI{0.37}{m/s}. The same holds for slopes: after the hidden-evaluation summary of 1~December reported a creep of \SI{0.36}{m/s} on a \SI{15}{\degree} slope, we added ramps for 15\% of the robots and four times the stop charge.
+
+\emph{4) Noise shapes posture.} Long runs learned a rear crouch at 1 to \SI{2}{m/s}. Without action noise the crouch pays less; with the training noise it pays more, because a low body wobbles less. A charge on a folded leg under load removed it.
+
+\emph{5) Under a strong pull, weights stop mattering.} Our reading is that PPO rescales the advantages of every batch to unit spread, so a larger weight changes which term wins inside the reward, not how hard the reward pushes against the KL pull. A charge on unasked motion at a weight of $-8$ changed nothing at $\beta=1$. At $\beta=0.1$ it halved the side-step creep and the policy stopped climbing. An eightfold hip charge did not widen the sprint stance either. Behaviour in the RK policy is therefore set by the choice of teachers and gates, and the reward corrects it.

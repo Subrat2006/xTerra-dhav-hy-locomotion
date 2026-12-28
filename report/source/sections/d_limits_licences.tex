@@ -1,0 +1,49 @@
+% Appendix D: what the robot itself allows, third-party software with licences, how to reproduce final.pt, and what is not verified.
+\section{Robot Limits, Licences and Reproduction}
+\label{app:limits}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\columnwidth]{figures/team_actuators.pdf}
+\caption{Leg motors: the official torque-speed envelope (grey), the bench curve on the driving side (solid) and its mirror image used for braking (dashed).}
+\label{fig:actuators}
+\end{figure}
+
+\textbf{Where speed comes from.} Equation (\ref{eq:budget}) splits the body speed into rim speed, leg sweep and slip. The agile policy runs \SI{4.79}{m/s} as $2.96+1.67$ plus \SI{0.16}{m/s} of slip ($s=\SI{0.122}{m}$, $f=4.3$ per second, $d=0.32$); the sprint policy runs \SI{5.64}{m/s} as $2.60+2.51$ plus \SI{0.53}{m/s} of slip, with $d=0.19$. All our fast gaits use the same stroke and rate; they differ only in ground time, and less ground time has always meant more falls.
+
+\textbf{What the robot allows.} The robot weighs \SI{22.9}{kg}; hip and thigh give \SI{40}{N\,m} at standstill, falling in a straight line to zero at \SI{19.03}{rad/s}; the knee gives \SI{80}{N\,m}, falling to zero at \SI{9.52}{rad/s}. \emph{The knee is the wall:} in every checkpoint it peaks at 0.85 to 1.01 of its no-load speed while the thigh uses 0.23 to 0.43. \emph{The stride is feed-forward:} through the \SI{50}{Hz} hold, the latency and the leg servo, feedback keeps a \SI{6}{dB} margin only up to about \SI{0.5}{Hz}, so a \SI{4}{Hz} stride cannot be corrected within a step. \emph{Sampling bounds it:} a swing needs three policy samples, which bounds the present short stride near 6.3 to \SI{6.9}{m/s} on the official wheel. \emph{Turning:} with payload the lateral tip-over limit is \SI{3.92}{m/s^2}, a yaw rate of \SI{0.78}{rad/s} at \SI{5}{m/s}. \emph{Bench curve (Fig.~\ref{fig:actuators}):} the measured hip and thigh motors give $\tau_m(\omega)=\min(38.7,\;53.3-0.976\,\omega-0.05\,\omega^2)$~N\,m, zero at \SI{24.3}{rad/s}; the knee gives twice the torque at half the speed. No braking curve was measured, so we use $|\tau|\le\tau_m(|\omega|)$ in all four quadrants: the mirror never promises braking torque that was not measured.
+
+\textbf{Software and licences.} Table~\ref{tab:licences} lists every third-party codebase. N-P3O, CaT, FastTD3, FastSAC, the quantile critic, pruning and quantization are our own implementations of the published methods; we reused no code, weights or data from the papers of Table~\ref{tab:papers}.
+
+\begin{table}[t]
+\caption{Third-party software, versions and licences}
+\label{tab:licences}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.42\columnwidth}L{0.22\columnwidth}L{0.28\columnwidth}@{}}
+\toprule
+Component (version) & Use & Licence \\
+\midrule
+xTerra starter repository \cite{xterra_endterm} & task, interface & Apache-2.0 \\
+DHAV-Hy robot description & robot model & DHAV-Hy Robot Description License (restricted) \\
+mjlab (1.5.3) \cite{mjlab2026} & training & Apache-2.0 \\
+MuJoCo (3.10) \cite{todorov2012mujoco} & evaluation & Apache-2.0 \\
+MuJoCo-Warp \cite{mujoco_warp}, NVIDIA Warp (1.15) & GPU physics & Apache-2.0 \\
+rsl-rl-lib (5.4.0) \cite{rsl_rl} & PPO & BSD-3-Clause \\
+PyTorch (2.13.0) & networks & BSD-3-Clause \\
+NumPy (2.4.6), SciPy & numerics & BSD-3-Clause \\
+Matplotlib & figures & Matplotlib licence \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reproducing \code{final.pt}.} The checkpoint is model\_499 of run \code{ft\_32\_three\_}\allowbreak\code{teachers\_more} (SHA-256 \code{364d3e43...}), shipped with the \code{deploy.yaml} and \code{agent.yaml} of the same run. Each of its four training runs has a \code{train.sh} in its experiment folder. Scoring:
+
+{\footnotesize\noindent
+\code{scripts/eval\_hs\_dhav1w.sh submission/final.pt}\\
+\code{python scripts/eval\_realworld.py submission/final.pt}\\
+\code{XTERRA\_WHEEL\_TOP\_SPEED=34 python \textbackslash}\\
+\code{\hspace*{1em}scripts/scorecard\_dhav1w.py submission/final.pt \textbackslash}\\
+\code{\hspace*{1em}--top-cmd 8 --payload-kg 10}\par}
+
+\textbf{Not verified.} Nothing was run on the robot. The linear stability analysis was run on the mid teacher, not on the RK policy; the 3-D study and the Raspberry Pi runs are of the RK policy itself. Each result comes from one seed; differences of two or three falls in 105 are noise. The numbers of the second code line come from its model cards, scorecards and reports and were not re-run in the main line. Which upload the hidden-evaluation summary of 1~December describes is our reading of its numbers.

@@ -1,0 +1,35 @@
+% Section II: every paper we used: the idea we took from it and how it helped, with the measured effect.
+\section{Papers We Used and How They Helped}
+\label{sec:tried}
+We used no pretrained model and no dataset; every method below is our own implementation of the published idea. Table~\ref{tab:papers} lists each paper, the idea we took and what it gave us on DHAV-Hy. Later sections cite the same papers where their idea is used; Appendix~\ref{app:models} gives the numbers of each model.
+
+\begin{table*}[t]
+\caption{The papers we used: the idea taken from each and how it helped (top speeds with \SI{10}{kg}, official wheel)}
+\label{tab:papers}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.20\textwidth}L{0.275\textwidth}L{0.38\textwidth}L{0.085\textwidth}@{}}
+\toprule
+Papers & Idea we took & How it helped (measured) & In the RK policy \\
+\midrule
+PPO, GAE, parallel simulation, privileged critic \cite{schulman2017ppo,schulman2015gae,rudin2021minutes,pinto2017asymmetric} & blind actor on 360 inputs, critic on 414 simulator values; 1024 to 4096 robots at once & base of every on-policy run; 500 iterations take 51 minutes on one laptop GPU & yes \\
+Speed and terrain curricula \cite{margolis2022rapid,rudin2021minutes} & raise the speed request only when tracking is good; harder ground after success & speed could be trained without early falls; our 5\% tolerance held the cap at \SI{3.2}{m/s} until we widened it to 12\% & yes \\
+Mirror augmentation \cite{mittal2024symmetry} & every sample is also used mirrored left to right & side-steps to the two sides agree to \SI{0.001}{m/s}; a steady turn at \SI{3}{m/s} stayed until the noise ceiling fell gradually & yes \\
+Domain randomization, actuator model in the loop \cite{tobin2017dr,hwangbo2019anymal} & random motor strength, gains, latency, grip and payload; torque clipped to the motor curve & falls of a fine-tune from 33--51 to 4--11 of 105 & yes \\
+Fast running inside the actuator limits \cite{shin2023hound,tao2026speed} & keep the gait inside the motor's torque-speed region; pay a diagonal wheel pair & told us to look at the knee: it runs at 0.85 to 1.01 of its no-load speed, the true limit; the pair pay gave no gain & limits yes, pair pay no \\
+Many behaviours in one policy \cite{margolis2022wtw} & one policy, the behaviour chosen by the command & side-step 0 to \SI{0.93}{m/s} and turn on the spot 0 to \SI{1.28}{rad/s} once those commands were sent in training & yes \\
+Quadrupedal skating \cite{skating2026codesign} & pay for a sideways push stroke & no stroke after 6000 iterations: driven in-line wheels give a push no grip; we turned to the backward sweep of (\ref{eq:budget}) & no \\
+N-P3O cost constraints \cite{lee2023np3o,kim2024constraints} & cost critic with three joint-limit costs & violations to 0\%, speed 5.87 to \SI{4.13}{m/s}: showed that the stride lives at the limits & no \\
+Constraints as terminations \cite{chanesane2024cat}, quantile critic \cite{dabney2018qrdqn,shi2023rall} & 29 constraints, 10 of them act as soft terminations & up to \SI{5.44}{m/s}; v14 meets the noise rule at \SI{5.22}{m/s}; rolling robust only to 1.5 to \SI{2.6}{m/s} & second candidate \\
+MUJICA critic \cite{li2026mujica} & critic enlarged from 414 to 566 inputs, critic-only warm-up & \SI{5.53}{m/s} and the best yaw tracking; never settles at \SI{3}{m/s} & no \\
+FastTD3, FastSAC \cite{seo2025fasttd3,seo2025fastsac,fujimoto2018td3,haarnoja2018sac,bellemare2017c51,fujimoto2021td3bc} & off-policy fine-tune of a sprint policy, anchored to it & steadier and slower (4.66, \SI{4.87}{m/s}); FastTD3 is our only network that never excites itself & no \\
+Pruning \cite{han2015pruning,livne2020pops}, quantization & 50\% and 70\% magnitude pruning; 16-bit and 8-bit weights & pruning raised the falls from 34\% to 37\% and 54\%; quantization changed actions by 0.075\% & no \\
+Privileged teacher, blind student \cite{lee2020challenging,kumar2021rma,xiao2024paloco} & residual teacher on 774 inputs that starts as its donor & worth 0.4 to \SI{0.6}{m/s} under the noise rule; students stop at their teacher's speed & step toward it \\
+RL with a distillation loss \cite{schmitt2018kickstarting,spigler2025ppd}, imitation gap \cite{weihs2021advisor} & PPO on the student's own rollouts plus a KL pull to a teacher; keep the reward on & the only recipe that kept its speed over 1000 iterations; the reward cut the \SI{3}{m/s} overrun from 0.51 to \SI{0.36}{m/s} & yes \\
+Experts by task \cite{huang2025moeloco}, DAgger \cite{ross2011dagger} & one expert per regime, chosen by a gate; the student drives, the experts label & the gate of the RK policy; a reward-free variant routed by the request alone reached \SI{5.12}{m/s} (Section~\ref{sec:comparison}) & yes (gate) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Three patterns came out of these trials. \emph{(i)}~Methods that enforce limits (N-P3O, CaT) calm the gait and slow it, because the fast stride lives at the knee's speed limit. \emph{(ii)}~Methods that add capacity or information added no robustness: a privileged teacher is worth 0.4 to \SI{0.6}{m/s} under the noise rule, and the wide actor and the richer critic have no twin run that isolates their gain. \emph{(iii)}~Reward-only fine-tunes drift: every long fine-tune after the sprint stage was best near iteration 150. Only a pull toward frozen policies held a run steady, which is why the RK policy is distilled. We also read work on blind state estimation \cite{nahrendra2023dreamwaq,long2023him} and on wheeled-legged robots \cite{lee2024wheeled}. We did not build the estimators: we kept the starter repository's plain MLP on a 6-frame history, which the organizers' runner loads without extra code; and we found no published wheeled-legged robot that runs faster than its wheel rims, as ours does.

@@ -1,0 +1,157 @@
+% Appendix A: every model built on the way, with its method, results and stability, and the common table.
+\section{Models Developed on the Way}
+\label{app:models}
+Every model uses the same 360-input, 16-output interface. Table~\ref{tab:models} holds their scorecards; ``stable'' follows Section~\ref{sec:stability}. A1 to A4 and A7 belong to the main code line, A5, A6 and A8 to A10 to the second.
+
+\begin{table*}[t]
+\caption{Every model on the common flat-ground scorecard (\SI{10}{kg} unless stated; official \SI{40}{rad/s} wheel except the last row)}
+\label{tab:models}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.16\textwidth}ccccccL{0.40\textwidth}@{}}
+\toprule
+Model & $v_x$ \SI{10}{kg} & $v_x$ empty & $v_y$ & Turn & CoT at & Noise & Falls and stability \\
+ & (m/s) & (m/s) & (m/s) & (rad/s) & \SI{3}{m/s} & (std) & \\
+\midrule
+A1 Baseline (organizers) & 1.00 & 1.00 & 0.00 & 0.00 & 0.26 & 0.50 & no fall in 9 runs; speed capped at \SI{1.0}{m/s} \\
+A2 First tuned m5099 & 3.06 & -- & 0.00 & 0.03 & 0.36 & 0.82 & 30 of 35 realistic falls; loop unstable above \SI{3.0}{m/s} \\
+A3 Sprint m1600 & 5.34 & 6.29 & 0.00 & -- & 0.32 & 1.38 & 4 of 35; unstable at \SI{1}{m/s}, stable from 2 to \SI{8}{m/s} \\
+A4 Agile m150 & 4.79 & 5.46 & 0.93 & 1.28 & 0.35 & 1.19 & 0 of 105 and 0 of 42 gate-box commands \\
+A5 Richer critic m1300 & 5.53 & 5.78 & 0.95 & 1.32 & 0.34 & 1.19 & no scorecard fall; never settles at \SI{3}{m/s} \\
+A6 CaT v11 & 5.44 & 6.20 & 0.91 & 1.29 & 0.35 & 0.73 & rolling robust to \SI{2.5}{m/s}; tilt \SI{22.8}{\degree} in a speed step \\
+A6 CaT v12 & 5.00 & 5.77 & 0.96 & 1.37 & 0.35 & 0.66 & to \SI{2.6}{m/s}; slow wheel surge while rolling \\
+A6 CaT v13 & 5.11 & 5.86 & 0.86 & 1.37 & 0.35 & 0.70 & robust only to \SI{1.5}{m/s} \\
+A6 CaT v14 & 5.22 & 6.07 & 0.87 & 1.21 & 0.35 & 0.28 & no scorecard fall; tilt \SI{7.0}{\degree} \\
+A7 Student, 1 teacher (wide) & 5.36 & 5.54 & 0.94 & 1.29 & 0.36 & 0.30 & 3 of 105; tilt \SI{4.3}{\degree}; cannot climb \SI{15}{\degree} \\
+A8 Wide actor s3$^{b}$ & 5.79 & 6.53 & 0.95 & 1.32 & 0.34 & 1.15 & 12 of 35; robust to \SI{2.25}{m/s} \\
+A8 Wide, 50\% pruned$^{b}$ & 5.54 & 6.68 & 0.97 & 1.22 & 0.34 & 1.17 & 13 of 35; robust to \SI{1.0}{m/s} \\
+A8 Wide, 70\% pruned$^{b}$ & 5.51 & 6.36 & 0.97 & 0.00 & 0.35 & 1.21 & 19 of 35; lost the turn on the spot \\
+A9 FastSAC & 4.87 & -- & -- & -- & 0.49$^{c}$ & --$^{a}$ & no scorecard fall; robust to \SI{2.0}{m/s} \\
+A9 FastTD3 & 4.66 & -- & -- & -- & 0.46$^{c}$ & --$^{a}$ & network does not self-excite; robust to \SI{3.0}{m/s} \\
+Student, 2 teachers & 5.42 & 6.52 & 0.91 & 1.29 & 0.35 & 0.25 & 2 of 105; overruns \SI{3}{m/s} on the hardware wheel \\
+\textbf{RK policy (3 teachers)} & \textbf{5.43} & \textbf{6.52} & \textbf{0.91} & \textbf{1.28} & 0.35 & \textbf{0.25} & 1 of 105; 0 of 18 on \SI{25}{\degree}; tilt \SI{5.3}{\degree}; 0 of 29 on the Pi \\
+\midrule
+RK policy$^{d}$ & 5.08 & 6.11 & 0.91 & 1.28 & 0.61 & 0.25 & as above; envelope in Table~\ref{tab:envelope} \\
+\bottomrule
+\multicolumn{8}{@{}L{0.97\textwidth}@{}}{$^{a}$ off-policy actors: their noise is not comparable with the PPO action std. $^{b}$ trained and scored on the bench-measured leg motors. $^{c}$ measured in the rough-terrain world. $^{d}$ on the \SI{34}{rad/s} wheel, whose extra damping raises the cost of transport (0.35 on the official wheel). ``--'': not trained or not scored.}
+\end{tabular}
+\end{table*}
+
+\textbf{A1. Baseline.} The organizers' example: PPO \cite{rsl_rl}, actor and critic 512-256-128 with the critic on 414 privileged inputs, 1024 robots, about 1040 iterations (35 minutes on a laptop GPU), and a speed cap that rises from 0.5 to \SI{1.0}{m/s} with the terrain level. It tracks well up to its cap (forward error \SI{0.031}{m/s}) and never fell in nine runs, but a sideways request of \SI{0.5}{m/s} gives \SI{0.00}{m/s} and a turn request is left as error. It was our code base, not a donor.
+
+\textbf{A2. First tuned policy (m5099).} 5099 iterations from scratch with our first reward set (tracking, upright, hardware and smoothness groups) and a speed cap that reached \SI{3.2}{m/s}. It rolls at \SI{3.06}{m/s} on its wheels and does nothing else: no side-step, almost no turn, 30 realistic falls of 35. It was the first network we analysed as a controller: the loop is stable up to a \SI{3.0}{m/s} request ($\rho=0.990$) and unstable at \SI{3.44}{m/s} ($\rho$ up to 1.20). Three things must coincide. The bent, loaded legs soften under gravity ($-62$ to \SI{-80}{N\,m/rad}, against a PD stiffness of 80), the wheels saturate from about \SI{2.5}{m/s}, and the policy feeds back its own past actions. Removing any one restores stability, and so does raising $k_p$ by half, but not $k_d$. The lesson shaped the month: rolling cannot pass the wheels, so speed must come from the legs.
+
+\textbf{A3. Sprint (m1600, m1998).} Flat ground, marble and turf, half the robots asked for 3.5 to \SI{8}{m/s} held 4 to \SI{10}{s}, a linear speed pay and pay for the backward sweep and lift of the wheels; always with 9 to \SI{11}{kg}, \SI{250}{N} pushes and 5 to \SI{20}{ms} of leg delay. \SI{5.34}{m/s} at m1600 and \SI{5.64}{m/s} at m1998, with no side-step. As a controller, rolling is stable from 2 to \SI{8}{m/s} ($\rho$ 0.954 to 0.990) and almost insensitive to delay, but unstable at \SI{1}{m/s} ($\rho=1.025$) with no steady state at standstill. At sprint requests the legs run at 95 to 100\% of their no-load speed, torque saturates 13.5\% of the time and impacts reach 5.4 body weights: a cycle that is only just stable, on saturated motors. It is one more reason to keep the sprint teacher away from slow states: it labels only requests of \SI{6}{m/s} or more once the robot runs at \SI{4}{m/s} (Table~\ref{tab:nets}).
+
+\textbf{A4. Agile (m150).} From the robust polish\_dr checkpoint, with an omni lane and stance terms (Section~\ref{sec:rewards}). In 150 iterations: side-step \SI{0.93}{m/s}, turn on the spot \SI{1.28}{rad/s}, track width 0.28 to \SI{0.37}{m}, start tilt 17.6 to \SI{7.8}{\degree}. Longer training did not help (Fig.~\ref{fig:agile}). It is the slow teacher.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/fig_agile_v1.pdf}
+\caption{Agile stage over 1000 iterations: top speed (top) and realistic falls of 105 (bottom). The chosen checkpoint, m150, is early; later ones drift. Every long reward-only fine-tune showed this.}
+\label{fig:agile}
+\end{figure}
+
+\textbf{A5. Richer critic.} MUJICA \cite{li2026mujica} gives its critic velocity, contacts, wheel clearance and a height scan. Ours already held these (414 inputs). We added 152 values that the actor can only infer: payload mass and position, grip, friction, push force, battery state, motor strength, gain errors, joint torque and margin, power, wheel slip, the raw command and the time to the next command. A normaliser acts on the critic only, a 200-iteration critic-only warm-up protects the warm-started actor, and each new input has a mirror rule. MUJICA's recurrent estimator and skill selector were not used. The run reached \SI{5.53}{m/s} with the lowest yaw error of all models (\SI{0.13}{rad/s}), but it cruises 0.2 to \SI{0.28}{m/s} slow at \SI{3}{m/s} and never settles. The critic and a longer runway were changed in the same run, so the gain cannot be credited to the critic alone.
+
+\textbf{A6. Constraints as terminations.} \emph{Why.} N-P3O enforced the joint limits and lost the stride (Section~\ref{sec:rewards}). CaT \cite{chanesane2024cat} enforces constraints more softly: it treats each step as a possible end of the episode, with a probability that grows with the violation. \emph{Method.} The reward becomes
+\begin{equation}
+\begin{aligned}
+r'&=(1-\delta)\max(0,r),\\
+\delta&=\max_i\,p_i^{\max}\,\mathrm{clip}\big(c_i/c_i^{\max},0,1\big),
+\end{aligned}
+\label{eq:cat}
+\end{equation}
+where $c_i$ is the violation of constraint $i$, $c_i^{\max}$ an exponential average ($\tau=0.95$) of its batch maximum and $p_i^{\max}$ its largest termination probability. $\delta$ enters the return as a soft end; in our version the robot is not reset. Of 29 constraints, 10 terminate: tilt, trunk contact and self-contact ($p^{\max}=1$), hip, thigh and calf position (0.25), and hip, thigh, calf and wheel speed (0.15, calf halved at sprint requests). The other 19, among them the continuous-torque limits, are only monitored (Fig.~\ref{fig:cat}). A 16-quantile critic replaces the scalar one \cite{dabney2018qrdqn,shi2023rall}.
+
+\emph{Why we fine-tuned instead of training from scratch.} A termination probability $\delta$ on every step multiplies the discount $\gamma$, so the effective horizon becomes
+\begin{equation}
+H=\frac{1}{1-\gamma\,(1-\bar\delta)},
+\label{eq:horizon}
+\end{equation}
+which is 100 steps (\SI{2}{s}) for $\gamma=0.99$ and $\bar\delta=0$. With every constraint terminating, $\delta>0$ on 97\% of the steps and the horizon fell to 25 to 34 steps; by (\ref{eq:horizon}) that is a mean $\bar\delta$ of only 0.02 to 0.03. Small terminations on nearly every step cut what the policy sees ahead from \SI{2}{s} to 0.5 to \SI{0.7}{s}. We therefore fine-tuned a sprint policy, applied style constraints only for the commands they concern, capped $c^{\max}$ at physical values after solver blow-ups had switched 11 constraints off, and clipped rewards at zero.
+
+\emph{Versions (Table~\ref{tab:cat}).} v11 moved to flat geometric surfaces, because a \SI{0.1}{m} heightfield had cost a rolling wheel up to \SI{1.6}{m/s}, and enforced the speed constraints; it is the fastest, but tilts \SI{22.8}{\degree} in a speed step and fell in 12 of 43 stair trials. v12 trained on the evaluator's stairs with \SI{20}{cm} treads. v13 started again from v11 and widened the payload to 5 to \SI{13}{kg}, a quarter of the episodes unloaded. v14 added a noise schedule (legs 0.3, wheels 0.2) to meet the noise rule. It is the best CaT model: second-fastest, the lowest forward error (\SI{0.040}{m/s} at \SI{3}{m/s}) and a noise of 0.283; it was our second candidate.
+
+\emph{Stability.} v11 rolls robustly to \SI{2.5}{m/s}, but its sprint loop is stable only because the wheels saturate ($\rho=1.033$ without saturation), and its network alone oscillates at \SI{3.4}{Hz} ($\rho$ up to 1.39). v12 is the most stable at sprint (35 to \SI{37.5}{ms} of spare latency) but surges at 0.5 to \SI{0.7}{Hz} while rolling (\SI{5.6}{\degree} at \SI{3}{m/s}), driven by its own past wheel actions. v13 removes the surge and has the thinnest margins: a gain margin below \SI{6}{dB} from \SI{1.75}{m/s} and \SI{7.5}{ms} of spare latency at \SI{5}{m/s}. In training, 6.2\% of its episodes ended in a fall, 1.7\% in a self-contact and 2.9\% in a solver blow-up. In v11 to v13 the binding constraints were the monitored continuous-torque limits, violated on 37 to 61\% of the steps. On the same 21 trials, v14 finished 12 on the Raspberry Pi with two self-collision falls, and v13 finished 13 on a laptop with one fall (Table~\ref{tab:picompare}). \emph{Lesson.} Terminations calm the gait where they act; they cannot keep the stride away from limits that are only monitored.
+
+\begin{table}[t]
+\caption{CaT versions (\SI{10}{kg}; v12 to v14 fine-tuned from v11)}
+\label{tab:cat}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}L{0.22\columnwidth}cccc@{}}
+\toprule
+ & v11 & v12 & v13 & v14 \\
+\midrule
+Iterations & 500 & 450 & 145 & 120 \\
+$v_x$ 10 kg / empty & 5.44 / 6.20 & 5.00 / 5.77 & 5.11 / 5.86 & 5.22 / 6.07 \\
+Tilt in a speed step & \SI{22.8}{\degree} & \SI{5.7}{\degree} & \SI{9.1}{\degree} & \SI{7.0}{\degree} \\
+Robust rolling to (m/s) & 2.5 & 2.6 & 1.5 & -- \\
+Network alone, $\rho$ & 1.14--1.39 & 1.02--1.06 & 1.05--1.18 & -- \\
+Spare latency, sprint (ms) & 15 & 35 & 7.5 & -- \\
+\bottomrule
+\multicolumn{5}{@{}L{0.95\columnwidth}@{}}{New in each: v11 flat geometric surfaces; v12 stairs with \SI{20}{cm} treads; v13 payload 5 to \SI{13}{kg}; v14 a noise schedule (legs 0.3, wheels 0.2).}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cat.pdf}
+\caption{CaT. (a) Share of training steps that violate each constraint at the last iteration: the monitored continuous-torque limits dominate. (b) Training run of v13: speed of loaded and unloaded robots and survival.}
+\label{fig:cat}
+\end{figure*}
+
+\textbf{A7. One privileged teacher.} The teacher is a frozen deploy actor plus a residual network on all 774 actor and critic inputs whose output layer starts at zero \cite{xiao2024paloco}, so it starts exactly at its donor. Students are pulled to it by a KL term. Under the noise rule a teacher is worth 0.4 to \SI{0.6}{m/s} (Fig.~\ref{fig:distill}), but every student stopped at 5.0 to \SI{5.4}{m/s}, whichever teacher it had, and the best one (\SI{5.36}{m/s}, a wider 1024-512-256 student) could not climb a \SI{15}{\degree} slope. The step to the RK policy was to use blind teachers by band.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_distill.pdf}
+\caption{One-teacher students under the noise rule. (a) Speed held at a \SI{6}{m/s} request with different teachers and without one. (b) Logged training noise without a ceiling, cut to 0.3 at the start, and with a falling ceiling.}
+\label{fig:distill}
+\end{figure}
+
+\textbf{A8. Larger actors and pruning.} \emph{Why.} A larger actor could hold more gaits, and the rules ask for Raspberry-Pi-class compute, so we tested whether a large actor can afterwards be made small. \emph{What.} A wide actor s3 (360-1024-512-256-128-16, ELU, 1.06~M weights) was trained through the robust, field and sprint stages (7000 iterations, 13.4 GPU-hours) on the bench-measured leg motors. Magnitude pruning \cite{han2015pruning,livne2020pops} then keeps, in every hidden layer $l$, only the largest weights:
+\begin{equation}
+W_l\leftarrow M_l\odot W_l,\qquad M_{l,ij}=\mathbf{1}\big[\,|W_{l,ij}|\ge q_p(|W_l|)\,\big],
+\label{eq:prune}
+\end{equation}
+with $q_p$ the $p$-quantile of the magnitudes, $p=0.5$ (s3p50) or $0.7$ (s3p70). The output layer stays dense, and 300 iterations of fine-tuning follow with the mask fixed.
+
+\emph{Results.} Speed is kept: 5.79, 5.54 and \SI{5.51}{m/s} with \SI{10}{kg} (6.53, 6.68 and \SI{6.36}{m/s} unloaded), and all three side-step at 0.95 to \SI{0.97}{m/s}. Robustness is not: 12, 13 and 19 realistic falls of 35, nearly all of them self-collisions. s3p70 cannot turn on the spot (0.001 of \SI{1.5}{rad/s} asked): pruning disconnected eight of its inputs, all of them past wheel actions; we did not test whether this caused the loss.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/team_pruning.pdf}
+\caption{Wide actor s3, dense and pruned. (a) Spectral radius of the network's own action loop with the robot state frozen; (b) leg-target jitter per step caused by the deployment sensor noise; (c) RMS change of the leg targets from the dense s3 on the same inputs.}
+\label{fig:prune}
+\end{figure}
+
+\emph{Why it hurt (Fig.~\ref{fig:prune}).} With a 1-Lipschitz activation such as ELU, the gain of an MLP from sensors to actions is bounded by $\prod_l\|W_l\|_2$. Removing half or more of the weights and fine-tuning made the survivors larger: the bound grew by 26\% and 49\%, and the leg-target jitter from sensor noise grew by up to 16\% and 59\% (42.6 against \SI{26.8}{mrad} per step at \SI{5}{m/s}). The network alone also excites itself at low speed: the radius of its own action loop at \SI{1}{m/s} rose from 0.99 to 1.04 and 1.26, in a left-right antisymmetric direction, so the pruned policies need feedback through the robot to hold a symmetric stance. Above the wheel limit, s3 forms a clean 3.1 to \SI{3.5}{Hz} stroke, s3p50 porpoises at 0.5 to \SI{0.6}{Hz} with 6 to \SI{14}{\degree} of pitch, and s3p70 porpoises at 13 to \SI{19}{\degree} and never forms the stroke. Rolling below the wheel limit did not get uniformly worse: s3p70 had the cleanest rolling margins ($\rho$ 0.90 to 0.95).
+
+\emph{A deeper series.} A deep actor (360-1024-1024-512-512-256-128-16, SiLU, 2.37~M weights) and its 30, 50 and 70\% pruned versions held 5.39, 5.44, 5.42 and \SI{5.01}{m/s} with \SI{10}{kg} and fell in 15, 18, 21 and 4 of 35 realistic trials. Here the most pruned network was the slowest and the safest, the opposite of the wide series. \emph{Run time.} Pruned weights are stored as zeros in dense matrices, so a step costs the same (\SI{0.18}{ms} for the dense wide actor on an x86 core, against a \SI{20}{ms} period); a sparse format would save memory only at 70\% (2.4 against \SI{4.0}{MiB}). \emph{Lesson.} Compute was never the limit (Section~\ref{sec:pi}), and pruning changed the behaviour as much as a new training run, with no consistent sign. We kept the small dense actor.
+
+\textbf{A9. Off-policy fine-tunes.} \emph{Why.} Off-policy methods reuse each sample many times; FastTD3 and FastSAC \cite{seo2025fasttd3,seo2025fastsac} train locomotion in minutes with large parallel batches. \emph{What.} Both continued a PPO sprint policy in the rough V5 world of the second line: twin distributional critics with 101 atoms and clipped double-Q \cite{fujimoto2018td3,bellemare2017c51}, 3-step returns, mirrored samples, 1024 robots and batches of 32\,768. 5000 critic-only updates came first, so that an untrained critic could not damage the actor. The actor then trained at a learning rate of $3\times10^{-5}$ with a TD3+BC-style term \cite{fujimoto2021td3bc} that keeps it near the donor's actions. FastSAC learned its entropy with a noise cap of 0.135; FastTD3 explored with noise of 0.001 to 0.2. \emph{Results.} 4.87 (FastSAC) and \SI{4.66}{m/s} (FastTD3) with \SI{10}{kg}, below their donor; forward error 0.02 and \SI{0.05}{m/s}, but sideways error 0.28 and \SI{0.50}{m/s}, so no side-step. At an \SI{8}{m/s} request in V5, 43.2\% and 39.8\% of the robots fell, against 47.1\% for the donor. \emph{Stability.} FastTD3 is the only network whose own action loop contracts at every speed ($\rho$ 0.85 to 0.95), with 35 to \SI{80}{ms} of spare latency while rolling, but its stroke swings the pitch by 9.5 to \SI{17}{\degree}. FastSAC has the cleanest stroke of all (0.9 to \SI{1.9}{\degree}) but is the most noise-sensitive network and marginal at 2.25 to \SI{2.5}{m/s}. Both became steadier and slower.
+
+\textbf{A10. Quantized CaT v13.} \emph{Why.} To check how small the deployed network can be made without changing what it does. \emph{How.} The first and last weight matrices are stored as 16-bit floats and the two middle ones as 8-bit integers with one symmetric scale $s_i$ per output channel,
+\begin{equation}
+\hat W_{ij}=s_i\,q_{ij},\qquad q_{ij}\in\{-127,\dots,127\},
+\label{eq:quant}
+\end{equation}
+where each $q_{ij}$ rounds $W_{ij}/s_i$ with error compensation (GPTQ), so that the rounding errors of one row partly cancel; biases stay at 32 bits, with a correction on 25\,600 calibration observations. \emph{Results.} The file shrinks from 8.78 to \SI{0.49}{MB}. On 32\,000 held-out observations the actions change by 0.075\% (16 bits alone: 0.012\%; 8 bits everywhere: 0.44\%, which is why the first and last layers stay at 16 bits). In 31 closed-loop scenarios speeds agree within \SI{0.003}{m/s} and turn rates within \SI{0.001}{rad/s}. Two small differences remain: a left-turn bias of 0.001 to \SI{0.003}{rad/s} (1 to \SI{5}{\degree} of heading in \SI{30}{s}) and a 39\% longer stopping distance. Weights are expanded at load, so inference is not faster (\SI{0.082}{ms}, 99th percentile).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/stab_linear.pdf}
+\caption{Linear analysis of the mid teacher \code{ft\_27} m499 (Section~\ref{sec:stability}). (a) Spectral radius of the body modes; (b) of the slow speed mode; (c) spare latency; (d) gain margin. Red: stability limit or target. Grey: its ancestor, the sprint policy m1600 (``parent'' in the plot).}
+\label{fig:linear}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_stability.pdf}
+\caption{Closed-loop study across policies (\SI{10}{kg}). (a) Spectral radius of policy and robot against the request. (b) Spectral radius of the network alone at sprint requests: above 1 it oscillates by itself. (c) Rolling range certified in simulation and advised for first hardware tests.}
+\label{fig:stability}
+\end{figure*}

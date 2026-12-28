@@ -1,0 +1,82 @@
+% Section III: the three-teacher student: formulation, networks, and for each design choice its reason and its test.
+\section{Architecture of the RK Policy}
+\label{sec:arch}
+Fig.~\ref{fig:arch} shows the training setup and Fig.~\ref{fig:gate} the gate. Only the student, which is the RK policy, is deployed; teachers, gate and critic exist only in simulation. The scheme combines three published ideas: a distillation loss added to the RL loss \cite{schmitt2018kickstarting,spigler2025ppd}, one expert per regime \cite{huang2025moeloco}, and a critic that sees simulator state \cite{pinto2017asymmetric}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/team_arch.pdf}
+\caption{Three-teacher distillation. One blind student (the RK policy) and three frozen blind teachers read the same 360 sensor values. The gate reads the forward request $c$ and the true speed $v$ and selects one teacher per robot and step. The student is trained by PPO on the task reward with a KL pull to the selected teacher. Dashed: privileged data, in simulation only. Only the student and its 16 outputs are deployed.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/team_gate.pdf}
+\caption{The gate plane: which teacher labels a sample at each request $c$ and true speed $v$. Curves: steady speed of the RK policy on the \SI{34}{rad/s} wheel (dotted: perfect tracking). Rolling ends at the rim speed of \SI{2.92}{m/s}; the speed above it comes from the legs. A launch at an \SI{8}{m/s} request passes through all three teachers.}
+\label{fig:gate}
+\end{figure}
+
+\textbf{Formulation.} Let $c$ be the forward request, $v$ the robot's true forward speed, $o$ the 360 sensor values and $\mu_A,\mu_M,\mu_S$ the mean actions of the three teachers at $o$. Two gates choose the target:
+\begin{equation}
+\begin{aligned}
+g_S &= \mathbf{1}[\,c\ge 6 \;\wedge\; v\ge 4\,],\\
+g_M &= (1-g_S)\,\mathbf{1}[\,c\ge 2.5 \;\wedge\; v\ge 2.6\,],\\
+\mu_T &= g_S\,\mu_S + g_M\,\mu_M + (1-g_S-g_M)\,\mu_A,
+\end{aligned}
+\label{eq:gate}
+\end{equation}
+with speeds in m/s. The student $\pi_\theta=\mathcal{N}(\mu_\theta,\sigma^2)$ minimises
+\begin{equation}
+L=L_\text{PPO}+\beta\,\mathbb{E}\big[\mathrm{KL}\big(\pi_\theta\,\|\,\mathcal{N}(\mu_T,\sigma_T^2)\big)\big]
+\label{eq:loss}
+\end{equation}
+on its own rollouts, with $\beta=1$; $L_\text{PPO}$ is the clipped surrogate with the task reward \cite{schulman2017ppo} and $\sigma_T$ the frozen teacher's own noise (the mid teacher, itself a low-noise student, borrows the slow teacher's). For Gaussians the pull is
+\begin{equation}
+\mathrm{KL}=\sum_{i=1}^{16}\Big[\ln\frac{\sigma_{T,i}}{\sigma_i}+\frac{\sigma_i^2+(\mu_{\theta,i}-\mu_{T,i})^2}{2\,\sigma_{T,i}^2}-\frac12\Big].
+\label{eq:kl}
+\end{equation}
+Each action error is divided by the teacher's own noise. The teachers hold about 0.8 on the legs and 2.4 on the wheels, so leg outputs are held $(2.4/0.8)^2=9$ times harder than wheel outputs: the student copies the gait and stays free to adapt the wheels.
+
+\begin{table}[t]
+\caption{Networks of the RK policy (all MLPs with hidden layers 512-256-128, ELU; mN is the checkpoint saved at iteration N)}
+\label{tab:nets}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.25\columnwidth}L{0.35\columnwidth}L{0.33\columnwidth}@{}}
+\toprule
+Network & Checkpoint & Labels a sample when \\
+\midrule
+RK policy $\pi_\theta$ (351\,120 parameters) & \code{ft\_32} m499, deployed & -- \\
+Slow teacher \piA & agile m150 & otherwise (default) \\
+Mid teacher \piM & \code{ft\_27} m499 & $c\ge\SI{2.5}{m/s}$ and $v\ge\SI{2.6}{m/s}$ \\
+Sprint teacher \piS & sprint m1998 & $c\ge\SI{6}{m/s}$ and $v\ge\SI{4}{m/s}$ \\
+Critic $V_\phi$ (376\,833 parameters) & 414 privileged inputs & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The three teachers (Table~\ref{tab:nets}).} No policy of ours is right everywhere. \emph{Agile m150} is the only one that side-steps, turns on the spot, stands still and climbs, and it never fell in 147 realistic trials and command tests; it stops at \SI{4.79}{m/s} and, on the hardware wheel, overruns 3 and \SI{4}{m/s} requests by up to \SI{0.6}{m/s}. \emph{Sprint m1998} owns our fastest clean stroke (\SI{5.64}{m/s}); it cannot side-step and stands narrow. \emph{\code{ft\_27}} was fine-tuned on the hardware wheel and follows 3 and \SI{4}{m/s} within \SI{0.1}{m/s}; it cannot climb. Table~\ref{tab:design} gives the reason and the test behind each design choice.
+
+\begin{table*}[t]
+\caption{Design choices of the RK policy: the reasoning behind each and the test that confirmed it}
+\label{tab:design}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.17\textwidth}L{0.36\textwidth}L{0.42\textwidth}@{}}
+\toprule
+Choice & Reasoning & Test \\
+\midrule
+Distil from frozen policies instead of training longer & a reward-only fine-tune moves every weight, so a skill that the current reward pays little is slowly lost; a frozen target cannot drift \cite{schmitt2018kickstarting} & every long fine-tune after the sprint stage was best near iteration 150; with the pull, speed stayed at 5.84 to \SI{6.03}{m/s} unloaded from iteration 150 to 999 \\
+Three teachers, one per speed band & the gait changes with speed (rolling, hand-over, leg stroke), and each teacher is right in one band only \cite{huang2025moeloco} & with two teachers a \SI{3}{m/s} request on the hardware wheel was overrun by \SI{0.36}{m/s}; with the mid teacher by 0.18 to \SI{0.27}{m/s} \\
+The gate reads the request and the true speed & the request says what is wanted, the speed says which gait the robot is in; a label must fit the gait the robot is in & gate on the request alone: sprint stance from the first step, 0.7 to \SI{1.5}{m} beside the line in \SI{8}{s}; with the speed: at most \SI{0.27}{m}. On a \SI{15}{\degree} slope $v<\SI{2.4}{m/s}$, so the mid teacher never labels a climb: the climb stayed at \SI{2.1}{m/s} \\
+Blind teachers of the deployed shape & a teacher that sees more than the student asks for actions the student cannot choose (the imitation gap \cite{weihs2021advisor}); a blind teacher can also be scored by every tool before it is used & students of a privileged teacher stopped at 5.0 to \SI{5.4}{m/s} and the best one could not climb \SI{15}{\degree} \\
+Pull weight $\beta=1$ & the pull must outweigh the drift of the reward and still let the reward correct the labels & $\beta=0.1$: the climb on \SI{15}{\degree} fell from 2.0 to \SI{0.0}{m/s} within 100 iterations; $\beta=1$: \SI{2.1}{m/s} \\
+Task reward stays on & two teachers never saw the hardware wheel; only the reward can correct their labels, and it lets a student pass its teachers \cite{schmitt2018kickstarting,spigler2025ppd} & in 500 iterations on the hardware wheel the reward cut the overrun at \SI{3}{m/s} from 0.51 to \SI{0.36}{m/s} \\
+Student noise 0.25, teachers keep their own $\sigma_T$ & the organizers ask for a training noise under 0.3; by (\ref{eq:kl}) a teacher noise of 0.25 would stiffen the pull by $(0.8/0.25)^2\approx10$ on the legs and $(2.4/0.25)^2\approx90$ on the wheels & with the teachers at 0.25 the student copied its targets to two decimals and stopped improving \\
+Torque-margin charge off for sprint requests & the sprint stroke needs torque near the motor curve by design; charging it asks for a slower stroke & charge off: $+\SI{0.3}{m/s}$, and joints at their stops in 8\% of steps fell to 1.7\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

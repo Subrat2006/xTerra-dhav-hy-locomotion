@@ -1,0 +1,78 @@
+% End-term technical report (IEEE conference format) for the xTerra High-Speed Locomotion Challenge, Inter IIT Tech Meet 15.0.
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main (or upload this folder to Overleaf; main document: main.tex).
+% Text lives in sections/, figures in figures/ (plots come from make_figures.py), references in refs.bib.
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{mode=text,reset-text-series=false} % numbers and units in the text font and weight (bold in the abstract)
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% Float placement: floats share pages with text, and a page of floats alone is allowed only when it is nearly full.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.9}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+
+% The only author name that may appear in this report.
+\newcommand{\team}{Team 9786}
+% Short names. The final policy, called the RK policy in the text, is model_499 of run ft_32_three_teachers_more (final.pt).
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\piA}{$\pi_A$}
+\newcommand{\piM}{$\pi_M$}
+\newcommand{\piS}{$\pi_S$}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% Title as given in the organizers' problem statement.
+\title{High Speed Locomotion Policy for Wheeled Quadruped}
+
+\author{\IEEEauthorblockN{\team}}
+
+\maketitle
+
+\begin{abstract}
+DHAV-Hy is a 16-joint wheeled quadruped whose hardware wheels reach 33 to \SI{35}{rad/s}, a rim speed of about \SI{2.9}{m/s}. The task asks for one blind policy that carries \SI{10}{kg}, runs as fast as possible, follows sideways and turn commands, climbs slopes and never falls. Our final policy, the RK policy, is one small network distilled from three frozen teachers: an agile policy for slow driving, side-steps, turns and slopes; a policy tuned on the hardware wheel for the middle speeds; and a sprint policy whose backward leg sweep carries the robot past its wheels. A gate on the forward request and on the robot's own speed picks the teacher for every sample. Proximal policy optimization (PPO) keeps optimising the task reward while a Kullback-Leibler (KL) term pulls the student to that teacher, at a training noise of 0.25. On the hardware wheel the RK policy holds \SI{5.08}{m/s} with \SI{10}{kg}, 1.7 times the rim speed, and reaches \SI{6.11}{m/s} unloaded (best second). It side-steps at \SI{0.91}{m/s}, turns at \SI{1.28}{rad/s}, climbs a \SI{15}{\degree} slope, did not fall in 18 runs on a \SI{25}{\degree} slope, fell once in 105 realistic trials and never in 29 tests on a Raspberry Pi~4B. A linear closed-loop analysis of its mid teacher and about 620 nonlinear 3-D runs of the RK policy itself give its operating envelope. We also report every change of the reward with its reason, every paper we used with what it gave us, and the other models built on the way. All results are from simulation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+reinforcement learning, wheeled-legged robots, policy distillation, reward design, constrained reinforcement learning, stability analysis, sim-to-real transfer
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_methods_tried}
+\input{sections/03_architecture}
+\input{sections/04_training}
+\input{sections/05_rewards}
+\input{sections/06_results}
+\input{sections/06b_raspberry_pi}
+\input{sections/07_stability}
+\input{sections/08_gaps_comparison}
+\input{sections/09_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/a_models}
+\input{sections/b_reward_log}
+\input{sections/c_setup}
+\input{sections/d_limits_licences}
+
+\end{document}

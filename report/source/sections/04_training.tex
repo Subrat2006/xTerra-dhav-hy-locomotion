@@ -1,0 +1,24 @@
+% Section IV: how the RK policy is produced: the stage chain, the world, the curricula and the selection gates.
+\section{Training Pipeline, World and Curriculum}
+\label{sec:training}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{figures/team_pipeline.pdf}
+\caption{Pipelines of the RK policy. (a) Training chain: five PPO stages, each warm-started from the one before, give the agile and sprint teachers (orange); four distillation stages follow, and the mid-speed teacher is a side branch trained on the hardware wheel with a light pull. Speeds are top speeds with \SI{10}{kg}, on the official wheel up to stage 6; the last box is the set of tests a checkpoint must pass. (b) One distillation iteration. (c) Deployment: one network at \SI{50}{Hz}, with no filter and no mode switch; the ``student'' is the RK policy.}
+\label{fig:pipeline}
+\end{figure*}
+
+\textbf{Stage chain (Fig.~\ref{fig:pipeline}).} Each stage starts from a chosen checkpoint of the one before (the randomization stage, polish\_dr, from sprint m1600; m1998 became the sprint teacher), at a learning rate of $10^{-5}$; a fresh optimiser at $10^{-3}$ destroyed a trained policy in one update. The chain yields the slow and sprint teachers. The student then starts from the slow teacher's weights and is trained in four runs: 1000 iterations with two teachers, then three runs of 500 iterations on the hardware wheel, the last two with the mid teacher. A run uses 1024 robots, 48 steps per update and mirrored samples; 500 iterations take 51 minutes on one laptop GPU.
+
+\textbf{World.} Training runs in mjlab on MuJoCo-Warp \cite{mjlab2026,mujoco_warp,todorov2012mujoco}: \SI{24}{m} tiles in 20 rows of rising difficulty, with \SI{185}{m} of flat ground around them so that a robot at \SI{9}{m/s} never leaves the map in a \SI{20}{s} episode (Fig.~\ref{fig:terrain}). In the final runs 53\% of the robots start on turf, 15\% on smooth ramps of 15 to \SI{25}{\degree}, 8.5\% on rough grass, 7\% on marble, 6\% on rough slopes and 11\% on ledges, drops, potholes and mixed surfaces. The randomization follows \cite{tobin2017dr,hwangbo2019anymal}, and as in \cite{shin2023hound} every torque is clipped to its motor's torque-speed curve. Appendix~\ref{app:setup} lists the ranges; the main items are a payload of 9 to \SI{11}{kg} in three episodes of four (the fourth is unloaded), \SI{250}{N} pushes, motor strength 0.85 to 1.05, and 5 to \SI{25}{ms} of leg latency.
+
+\textbf{The hardware wheel.} The official wheel motor gives $\tau_w(\omega)=14\,(1-\omega/45)$~N\,m and the wheel joint loses $\tau_f+d\,\omega$ with $\tau_f=\SI{0.2}{N\,m}$. The wheel stops speeding up where the two meet, so a top speed $W$ is set by the damping
+\begin{equation}
+d(W)=\frac{14\,(1-W/45)-\tau_f}{W},
+\label{eq:wheel}
+\end{equation}
+which is 0.034 for the official \SI{40}{rad/s} and 0.095~N\,m\,s/rad for \SI{34}{rad/s}. Each robot draws $W$ from 33 to \SI{35}{rad/s} at reset. The motor curve itself, which the final evaluation fixes, is not touched. All scoring of the final candidates uses $W=34$, and 33 and 35 for the chosen one.
+
+\textbf{Curriculum.} \emph{Speed:} a cap on the free requests starts at \SI{0.5}{m/s} and rises by \SI{0.1}{m/s} after two windows with 90\% survival and a tracking error within 12\% of the cap \cite{margolis2022rapid}. \emph{Terrain:} a robot moves up a row when it survives and covers 30\% of its commanded path, and down when it fails \cite{rudin2021minutes}. \emph{Commands:} each episode belongs to a lane that behaves like a joystick: sprint (30\%: launch from rest to 3.5 to \SI{8}{m/s}, then a new sprint, an easing or a stop every 4 to \SI{10}{s}), dash (15\%), omni (30\%: side-steps up to \SI{1}{m/s}, turns up to \SI{1.5}{rad/s}, slow driving, stops), and free, low-speed and standing requests. \emph{Noise:} the action noise is lowered by a ceiling $\sigma_k=\sigma_0(\sigma_\text{end}/\sigma_0)^{k/N}$ that ends at 0.25; cutting it to 0.3 at once kept a steady turn that the falling ceiling removed.
+
+\textbf{Selection.} A checkpoint is judged in this order: slope probe (15 and \SI{25}{\degree}), flat tracking rows, scorecard (top speed, pushes, limits), 105 realistic trials with randomized robots, turf, sensor errors and a steering operator, and a 42-command gate box. All of it runs in CPU MuJoCo with a \SI{0.5}{ms} Runge-Kutta step, written apart from the training code, so a quirk of the training physics cannot pass unseen. The slope probe comes first because a flat table once hid a policy that had stopped climbing.

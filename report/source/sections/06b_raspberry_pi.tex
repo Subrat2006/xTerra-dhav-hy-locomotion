@@ -1,0 +1,61 @@
+% Section VII: the RK policy and four other policies run, simulator included, on a Raspberry Pi 4B.
+\section{Deployment on a Raspberry Pi 4B}
+\label{sec:pi}
+\textbf{Why.} The policy must run on Raspberry-Pi-class compute, and the organizers' safety gate runs \code{final.pt} in simulation before the robot is used. We ran the RK policy and the simulator together on a Raspberry Pi~4B, with the same test scripts as on the laptop, to check that the policy and its files work on Pi-class hardware.
+
+\textbf{Compute.} The network has $360\cdot512+512\cdot256+256\cdot128+128\cdot16=350\,208$ weights and 912 biases, \SI{1.40}{MB} in 32-bit floats. One decision costs about $2\times351\,120\approx0.7$ million floating-point operations, so \SI{50}{Hz} needs only 35 million per second. One decision takes 0.04 to \SI{0.05}{ms} on a laptop core, 0.2\% of the \SI{20}{ms} control period (we did not time it on the Pi, where the simulator, not the network, sets the pace); the network needs no pruning or quantization to fit (Appendix~\ref{app:models}, A8 and A10).
+
+\textbf{Setup.} Raspberry Pi~4B, 64-bit Raspberry Pi OS, Python 3.13, MuJoCo 3.10 and PyTorch 2.15 on the CPU, a \SI{5}{V}, \SI{3}{A} supply without throttling. The policy uses its own \code{deploy.yaml} and \code{agent.yaml}, runs at \SI{50}{Hz} with the 6-frame history as in training, and the physics step is \SI{0.5}{ms}, ten times finer than in training. The wheel is the \SI{34}{rad/s} hardware wheel and every payload test carries about \SI{10}{kg}. The tests are 8 single scenarios, 7 field trials (dry and damp grass, marble, marble at 85\% battery, an \SI{18}{m} rough course, two \SI{250}{N} side pushes), 14 trials in an unknown environment (weaker motors, a 10 to \SI{11}{kg} off-centre payload, 12 to \SI{25}{ms} of command delay, sensor noise and a simulated driver) and the scorecard.
+
+\begin{table}[t]
+\caption{RK policy on a Raspberry Pi 4B (\SI{34}{rad/s} wheel)}
+\label{tab:pi}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.66\columnwidth}L{0.28\columnwidth}@{}}
+\toprule
+Test & Result \\
+\midrule
+Scorecard top speed, unloaded / \SI{10}{kg}$^{a}$ & 6.52 / \SI{5.41}{m/s} \\
+Speed at 3.44 / \SI{5}{m/s} asked, single runs & 3.46 / \SI{5.04}{m/s} \\
+Mean heading error, \SI{30}{s} run at \SI{5}{m/s} & \SI{1.0}{\degree} \\
+Single scenarios (turn, side-step, bumps, reverse, spin, push)$^{a}$ & 8 of 8 passed \\
+Field trials with \SI{10}{kg} & 7 of 7 finished \\
+\SI{100}{m} grass dash, dry / damp & 26.24 / \SI{26.42}{s} \\
+Marble at 85\% battery, best second & \SI{4.71}{m/s} \\
+Unknown environment & 11 of 14 finished \\
+\quad of these, steered, pushed and joystick runs & 8 of 8 \\
+Median \SI{100}{m} time; stopping distance & \SI{27.54}{s}; \SI{6.24}{m} \\
+Scorecard pushes; terrains$^{a}$ & 4 of 4; 2 of 2 \\
+Falls in all tests & 0 \\
+\bottomrule
+\multicolumn{2}{@{}L{0.95\columnwidth}@{}}{$^{a}$ six slow scenarios and the scorecard were run on the official wheel.}
+\end{tabular}
+\end{table}
+
+\textbf{Results (Table~\ref{tab:pi}).} The RK policy did not fall in any test: \SI{10}{kg}, pushes of 200 to \SI{250}{N}, \SI{6}{cm} bumps, motors at 85\% strength, a low battery and up to \SI{25}{ms} of command delay. It tracks 3.44 and \SI{5}{m/s} requests within 1\%. All seven field trials finished, and damp grass cost only \SI{0.18}{s} in \SI{100}{m}. In the unknown environment every steered, pushed and joystick run succeeded, and the finished dashes lay within \SI{1}{s} of each other (26.96 to \SI{27.95}{s}). Three dashes without steering drifted more than \SI{4}{m} off their line after 61 to \SI{88}{m}, from a heading bias of about \SI{0.44}{\degree} per second that the policy cannot see (Section~\ref{sec:gaps}) and a driver corrects. Two weak points showed: a spin on the spot reaches 68\% of a \SI{1}{rad/s} request, and a stop from \SI{5}{m/s} needs about \SI{6}{m}.
+
+\begin{table}[t]
+\caption{Policies on the Raspberry Pi 4B: the same 7 field and 14 unknown-environment trials}
+\label{tab:picompare}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.43\columnwidth}cccc@{}}
+\toprule
+Policy & Field & Unknown & Falls & Median \\
+ & of 7 & of 14 & & \SI{100}{m} (s) \\
+\midrule
+\textbf{RK policy}, own files, \SI{34}{rad/s} & \textbf{7} & \textbf{11} & \textbf{0} & 27.54 \\
+RK policy, earlier scripts$^{a}$ & 6 & 10 & 0 & 26.95 \\
+Mid teacher \code{ft\_27} m499$^{a}$ & 7 & 11 & 0 & 26.78 \\
+Slow teacher, agile m150$^{a}$ & 5 & 13 & 0 & 26.38 \\
+CaT v14$^{a}$ & 4 & 8 & 2 & 27.46 \\
+CaT v13$^{a,b}$ & 3 & 10 & 1 & 27.39 \\
+\bottomrule
+\multicolumn{5}{@{}L{0.95\columnwidth}@{}}{$^{a}$ earlier test scripts on the official wheel: the newer set of our branch for the RK policy, the older set already on the Pi for the others. $^{b}$ same trials, run on a laptop. Each trial type has two to four runs, so a difference of one or two trials is within chance.}
+\end{tabular}
+\end{table}
+
+\textbf{Against the other policies (Table~\ref{tab:picompare}).} With its own files on the hardware wheel the RK policy finished every field trial; under the earlier scripts it finished 6 of 7 (it left the lane on damp grass) and its mid teacher 7 of 7. No policy of the main line fell in these trials; only the CaT models of the second line did, and both falls of CaT v14 were self-collisions late in a \SI{5}{m/s} dash. The slow teacher finished the most unsteered dashes but left the lane in two field trials (dry grass, low battery). The trials do not separate the RK policy from its teachers; they show that it runs on the Pi as it does on the laptop.

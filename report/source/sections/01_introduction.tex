@@ -1,0 +1,31 @@
+% Section I: the task, why it is hard (the speed budget), the path to the RK policy in one chart, and the contributions.
+\section{Introduction}
+\label{sec:intro}
+\textbf{Task.} xTerra Robotics asks for one reinforcement-learning (RL) policy that drives the wheeled quadruped DHAV-Hy blind \cite{xterra_ps,xterra_endterm}. Each leg has three position-controlled joints and one driven wheel. The policy reads only joint encoders and the IMU, runs at \SI{50}{Hz} on Raspberry-Pi-class compute, and sends 12 leg position targets and 4 wheel speed targets. It must run fast on flat and uneven ground, follow sideways and turn requests, carry about \SI{10}{kg} that may sit \SI{7}{cm} off-centre and \SI{14}{cm} high, survive a \SI{250}{N}, \SI{0.1}{s} side push, and never fall or touch itself. The score is 60\% a real \SI{100}{m} dash, 25\% a hidden simulation test, 10\% this report and 5\% a novelty talk. A fall on the robot gets no second run.
+
+\textbf{Why it is hard.} Rolling is the cheap way to move, and the wheels stop early. Over a grounded wheel the body speed is
+\begin{equation}
+v\approx\underbrace{\omega_w r_w}_{\text{rim}}+\underbrace{s\,f/d}_{\text{leg sweep}}+v_\text{slip},
+\label{eq:budget}
+\end{equation}
+with wheel radius $r_w=\SI{0.086}{m}$, stroke $s$, stride rate $f$, the share of time $d$ that a wheel is on the ground, and a small forward slip. The official model lets a wheel reach \SI{40}{rad/s}, so rolling ends at $40\times0.086=\SI{3.44}{m/s}$. On 3~December the organizers told us that the hardware wheel reaches only 33 to \SI{35}{rad/s}, about \SI{2.9}{m/s}. Every metre per second above that must come from the second term: the legs sweep a grounded wheel backward. That stride runs the knees at their speed limit, and it is where policies fall.
+
+\textbf{How we got here (Fig.~\ref{fig:models}).} We logged 139 experiment folders in five weeks, failed runs included, in two code lines. The \emph{main line} is a chain of warm-started PPO stages. The organizers' example drove at \SI{1.0}{m/s}; our first policy rolled at \SI{3.06}{m/s}; a field stage reached \SI{3.96}{m/s}, the first speed above the rim; a sprint stage reached \SI{5.25}{m/s} in 150 iterations and \SI{5.64}{m/s} at its end; a robust fine-tune of it held \SI{5.16}{m/s} with no fall. Pushing further gave \SI{6.05}{m/s} with 31 falls in 105 realistic trials, so we kept the robust policy and turned to control: the agile stage side-steps and turns on the spot at \SI{4.79}{m/s}. The \emph{second line} tested other training methods on the same interface: constraints as terminations (CaT), a richer critic, off-policy fine-tunes, larger and pruned actors. Each bought speed or steadiness, never both. Two late rules from the organizers shaped the end: a training noise below 0.3, which cost a plain actor \SI{0.4}{m/s} and which a teacher gave back, and the slower hardware wheel, which no single earlier policy handled well.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_models.pdf}
+\caption{Every model of the month in the order in which we built it, on three criteria and on the official \SI{40}{rad/s} wheel: top speed with \SI{10}{kg} (bar) and unloaded (tick), training noise against the organizers' rule, and falls in the realistic trials (``not run'': no realistic trials, as for the field stage and the CaT, critic and off-policy models). Colours mark the line of work; rows marked $*$ use bench-measured leg motors. Speed rose in two steps and then stayed near \SI{5.3}{m/s} while the work turned to falls, control, the noise rule and the hardware wheel. The dotted line is the organizers' hidden-evaluation baseline of \SI{5.54}{m/s}, not the \SI{1.0}{m/s} example policy. The realistic trials of the RK policy ran on the \SI{34}{rad/s} wheel, where it holds \SI{5.08}{m/s}.}
+\label{fig:models}
+\end{figure*}
+
+\textbf{The RK policy,} our final policy, keeps what each earlier policy did best. One blind network is pulled toward three frozen teachers, each used only where it is right, while PPO still optimises the reward (Section~\ref{sec:arch}). On the hardware wheel it holds \SI{5.08}{m/s} with \SI{10}{kg} and reaches \SI{6.11}{m/s} unloaded (5.43 and \SI{6.52}{m/s} on the official wheel). It side-steps, turns, climbs slopes, fell once in 105 realistic trials (Section~\ref{sec:results}) and never in 29 tests on a Raspberry Pi~4B (Section~\ref{sec:pi}).
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A multi-teacher distillation gated by the command and by the robot's own speed, which gives one blind network a sprint stroke, mid-speed tracking on the hardware wheel and full omnidirectional control.
+\item A documented reward history: every change is tied to a measured defect, and the changes that failed are reported with their numbers (Section~\ref{sec:rewards}, Appendix~\ref{app:rewardlog}).
+\item A stability study of the trained networks as feedback controllers: a linear closed-loop analysis of the mid teacher and about 620 nonlinear 3-D runs of the RK policy, which together give its operating envelope (Section~\ref{sec:stability}).
+\item Sim-to-real measures built around what we were told about the hardware: the slower wheel, a bench curve of the leg motors, and a realistic evaluator written apart from the training code (Section~\ref{sec:gaps}).
+\end{enumerate}
+We state for every design choice the reason behind it, as a formula, a logical argument or a test, and for every paper we used what it gave us (Section~\ref{sec:tried}).

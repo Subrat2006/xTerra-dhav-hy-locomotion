@@ -1,0 +1,62 @@
+% Section VII: the trained networks as feedback controllers: the linear study, the 3-D study of the RK policy, and its operating envelope.
+\section{Stability}
+\label{sec:stability}
+Rollouts say whether a policy fell, not how close it came. We therefore analysed the trained networks as feedback controllers, in two steps: a linear analysis for rolling, and nonlinear 3-D runs for the leg gait.
+
+\subsection{Linear closed-loop analysis}
+\textbf{Method.} The weights are read from the checkpoint. The policy and a planar model of the loaded robot are solved together for the steady state at each forward request. The policy is linearised exactly, by the chain rule through its layers, and closed around the linearised robot in a \SI{50}{Hz} loop with all six history frames, the leg and wheel delays and the motor limits:
+\begin{equation}
+\delta a_k=\sum_{l=0}^{5}G_l\,\delta y_{k-l}+\sum_{l=0}^{5}H_l\,\delta a_{k-1-l},
+\label{eq:loop}
+\end{equation}
+where $\delta y$ are the sensor deviations, $\delta a$ the action deviations, and $G_l$ and $H_l$ the policy's derivatives with respect to the sensor values and the past actions $l$ frames back. The loop is stable if its spectral radius $\rho<1$. A mode with radius $\rho$ decays with the time constant $-T/\ln\rho$: with $T=\SI{20}{ms}$, $\rho=0.99$ means \SI{2}{s} and $\rho=0.9$ means \SI{0.19}{s}. The gain margin is the largest factor on $G_l$ before $\rho$ reaches 1, the latency margin the extra delay before it does, and the radius of the $H$ part alone tells whether the network oscillates by itself. We ask for a gain margin of \SI{6}{dB} and 15 to \SI{20}{ms} of spare latency.
+
+\textbf{Result.} This analysis was run on \code{ft\_27} m499, the candidate of 3~December and now the mid teacher. The RK policy is a close relative: both descend from the two-teacher student on the hardware-wheel recipe, their weights correlate 0.997 to 0.999 per layer and both have a noise of 0.25; \emph{the RK policy itself has not been through the linear analysis}. With \SI{10}{kg} every body mode (0.6 to \SI{5}{Hz}) is stable at every request from 0 to \SI{3.25}{m/s} (Appendix~\ref{app:models}, Fig.~\ref{fig:linear}), with $\rho$ between 0.85 and 0.98, at least \SI{32.5}{ms} of spare latency and a gain margin of at least a factor of 2.1. Payloads of 0 to \SI{14}{kg} and a battery ratio of 0.82 stay stable; the thin spot is the unloaded robot at \SI{1}{m/s} (factor 1.32, \SI{2.4}{dB}, below our \SI{6}{dB} target). The network alone sits at 0.97 to 1.00 up to \SI{6}{m/s} and 1.016 at \SI{8}{m/s}, so it barely excites itself; its ancestor, the sprint policy, sat at 1.02 to 1.10 at 0 to \SI{3}{m/s} and was unstable at \SI{1}{m/s}. The earlier networks are certified only while rolling, up to 1.5 to \SI{3.0}{m/s} (Appendix~\ref{app:models}, Fig.~\ref{fig:stability}).
+
+\subsection{Nonlinear 3-D study of the RK policy}
+Above the rim speed the policy runs a leg gait in three dimensions, which a planar model cannot certify. We therefore ran the RK policy itself through about 620 runs in 3-D MuJoCo, in the evaluator of Section~\ref{sec:training}, mostly with one condition changed at a time. The wheel is at \SI{36}{rad/s} unless stated, which matched an earlier speed reading; wheels of 33 to \SI{40}{rad/s} change the top speed (about \SI{0.07}{m/s} per rad/s) but not the stability findings.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/stab3d_regimes.pdf}\hfill
+\includegraphics[width=0.38\textwidth]{figures/stab3d_pushes.pdf}
+\caption{RK policy in 3-D. Left: gait regimes against the request, with \SI{10}{kg} and unloaded, on wheels of 34 and \SI{36}{rad/s}: (a) pitch swing, (b) roll, (c) mean number of wheels on the ground; red band: the hand-over from rolling to the leg stroke. Right: pushes of \SI{0.1}{s} during an \SI{8}{m/s} sprint with \SI{10}{kg}, sized by the speed change they cause; each cell counts the gait phases survived, of three.}
+\label{fig:stab3d}
+\end{figure*}
+
+\textbf{Three regimes (Fig.~\ref{fig:stab3d}, left).} Up to \SI{2.5}{m/s} the robot rolls on four wheels with no measurable oscillation. Between 2.5 and \SI{3.0}{m/s} it hands over to the legs, with a slow pitch swing of 1.9 to \SI{4.7}{\degree}; the planar model had predicted 7 to \SI{8.5}{\degree}. From \SI{3.5}{m/s} it runs a left-right alternating stroke at 4.1 to \SI{4.3}{Hz}. With \SI{10}{kg}, 1.3 wheels touch the ground on average, roll stays at \SI{2.0}{\degree} (standard deviation) and speed varies by \SI{0.04}{m/s}. Unloaded, 0.8 wheels touch the ground and the robot is in the air 24\% of the time. No run showed self-contact.
+
+\textbf{Return to the gait.} We kicked the sprinting robot in forward, sideways and vertical speed and in roll, pitch and yaw rate, and compared it with a twin that was not kicked. Every kick returns to within three times the gait's own stride-to-stride scatter in 1 to \SI{3}{s}. A kick of $10^{-4}$ grows to 1.7 times that scatter, so the loaded gait is not strictly periodic; Floquet multipliers therefore do not apply, and we use the return time as the measure.
+
+\textbf{Pushes (Fig.~\ref{fig:stab3d}, right).} A push of force $F$ for \SI{0.1}{s} changes the speed of a mass $m$ by $\Delta v=0.1F/m$. The required \SI{250}{N} push is $\Delta v=\SI{0.76}{m/s}$ with payload (\SI{32.9}{kg}) and \SI{1.09}{m/s} without. With \SI{10}{kg} the gait survives sideways, backward and yaw pushes up to 2.5 to \SI{3}{m/s} and forward pushes up to \SI{1.5}{m/s}; unloaded, every direction up to \SI{2.0}{m/s}. The required push is therefore survived with a factor of about two to spare. Recovery from a \SI{1}{m/s} push takes 0.12 to \SI{0.78}{s}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/stab3d_latency.pdf}\hfill
+\includegraphics[width=0.33\textwidth]{figures/stab3d_manoeuvres.pdf}
+\caption{RK policy in 3-D, continued. Left: leg delay against wheel delay at an \SI{8}{m/s} request, (a) with \SI{10}{kg} and (b) unloaded; the number is the speed in m/s, the shade the roll, and the orange box the range seen in training. Right: speed in three manoeuvres with \SI{10}{kg} and unloaded: launch to top speed and brake, a step from 8 to \SI{3}{m/s}, and a \SI{0.5}{rad/s} turn at top speed.}
+\label{fig:stab3d2}
+\end{figure*}
+
+\textbf{Latency, battery, payload (Fig.~\ref{fig:stab3d2}).} With \SI{10}{kg} the gait is unchanged up to \SI{40}{ms} of leg delay. Unloaded, roll grows from \SI{20}{ms} and the robot falls from \SI{40}{ms}. With the payload at \SI{14}{cm} nothing falls for battery ratios from 0.82 to 1.0; top speed drops to \SI{4.1}{m/s}. Within the training ranges and without large pushes, the only fall found is a front-end collapse that needs three conditions at once: a low-mounted payload (0 to \SI{7}{cm}), a battery ratio below 0.95 and a request of \SI{6}{m/s} or more. Of 60 robots with random payload, gains, battery, wheel, delays and grip, 58 stayed up; both falls were this collapse. Braking from top speed takes 2.8 to \SI{3.0}{s}, and a \SI{0.5}{rad/s} turn at top speed rolls the body by at most \SI{8.5}{\degree}.
+
+\begin{table}[t]
+\caption{Operating envelope of the RK policy}
+\label{tab:envelope}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.27\columnwidth}L{0.67\columnwidth}@{}}
+\toprule
+Rolling & 0 to \SI{2.5}{m/s}: all body modes $\rho\le0.98$ (linear, mid teacher) \\
+Hand-over & 2.5 to \SI{3.0}{m/s}: slow pitch swing up to \SI{4.7}{\degree}; pass through it \\
+Leg gait & to an \SI{8}{m/s} request at a battery ratio of 0.95 or more \\
+Low payload on a low battery & cap the request at \SI{5}{m/s}; above it a low battery adds no speed anyway \\
+Leg latency & up to \SI{40}{ms} with \SI{10}{kg}; unloaded \SI{15}{ms} advised (calm to \SI{10}{ms}, falls from \SI{40}{ms}) \\
+Pushes & forward up to \SI{1.5}{m/s} of speed change, other directions up to \SI{2.5}{m/s}, with \SI{10}{kg} \\
+Turn at top speed & \SI{0.5}{rad/s} tested; tip-over bound \SI{0.78}{rad/s} at \SI{5}{m/s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What we did with it.} Table~\ref{tab:envelope} is the plan for the hardware day: start in the rolling range, pass through the hand-over band, drive the dash at the top request with a full battery and the payload mounted high, and keep the request at \SI{5}{m/s} or less when the battery is low. The earlier studies also made us keep the wheel-speed charge at \SI{39}{rad/s}, inside the range where the official wheel motor still drives (on the \SI{34}{rad/s} wheel that line lies above the wheel's own top speed).

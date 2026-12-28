@@ -1,0 +1,60 @@
+% Appendix B: the reward of the final run and a compact log of the main reward and training changes.
+\section{Reward and Change Log}
+\label{app:rewardlog}
+Table~\ref{tab:rewards} gives the reward of the final run, and Table~\ref{tab:rewardlog} the main changes that led to it, grouped by what they were for. Speeds are top speeds with \SI{10}{kg}; ``falls'' are falls in the 105 realistic trials. Each change has an experiment folder with its command, logs and scored files in the repository.
+
+\begin{table}[t]
+\caption{Reward groups and weights of the final run}
+\label{tab:rewards}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.19\columnwidth}L{0.76\columnwidth}@{}}
+\toprule
+Tracking & forward speed: two kernels (1, 1) and linear (3); sideways (1.5, linear 2); yaw (1.5, linear 2); progress on the commanded path (1); pay for 4.5 to \SI{6.5}{m/s} (4) \\
+Leg stroke & backward sweep of a grounded wheel (1); lift per landing (0.05); landing in side-steps and turns (0.15) \\
+Upright & fall ($-200$, once); tilt ($-5$); body height ($-5$); centre of mass over the wheels ($-20$) \\
+Hardware & joint position ($-10$) and speed ($-1$) limits; wheel speed above \SI{39}{rad/s} ($-1$); self-contact ($-10$, ends the episode); torque margin ($-0.5$, off for sprint requests); power ($-2{\times}10^{-4}$) \\
+Smoothness & action change ($-0.08$), its second difference ($-0.04$), acceleration of the reference ($-0.25$), body jerk ($-0.02$) \\
+Stance & wheel place and folded leg ($-2$); hip speed ($-0.05$); leg pose ($-0.5$) \\
+Straight, still & \SI{1}{s} mean error on every axis ($-2$); sideways and yaw wobble under forward requests ($-2$); motion at a stop request ($-0.02$); lane drift ($-0.3$) \\
+Distillation & KL pull to the gated teacher ($\beta=1$), in the loss \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{The main reward and training changes, grouped by what they were for: the measured reason, the result, and whether the RK policy keeps the change}
+\label{tab:rewardlog}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.29\textwidth}L{0.26\textwidth}L{0.34\textwidth}L{0.055\textwidth}@{}}
+\toprule
+Change (weight) & Why: the measured defect & Result & Kept \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Speed}} \\
+linear speed pay (3), sweep (1) and lift (0.05) pay; half the robots asked for 3.5 to \SI{8}{m/s} & kernels pay nothing far from the request; 5\% of the robots asked above \SI{3.2}{m/s} & 4.06 to \SI{5.25}{m/s} in 150 iterations & yes \\
+wheel-speed line moved from 39 to \SI{43}{rad/s} & the line cancels the speed pay near \SI{6}{m/s} & \SI{6.05}{m/s}, but 31 falls of 105 & no \\
+diagonal-pair pay, swing charge, longer sweep pay & more ground time, a longer stroke & four runs at 5.0 to \SI{5.2}{m/s}: the knee is at its speed limit & no \\
+pay for 4.5 to \SI{6.5}{m/s} (4) & top of the request range unused & $+\SI{0.3}{m/s}$; 12 falls of 105 at full noise, 1 with the noise ceiling & yes \\
+\multicolumn{4}{@{}l}{\emph{Robustness}} \\
+random motor strength, gains and latency; limit charges doubled & plain sprint fine-tunes fell 33 to 51 times in 105 & 4 to 11 falls; with a noise cap, none & yes \\
+torque-margin charge ($-0.5$) & torque at the motor curve & costs \SI{0.3}{m/s}; now off for sprint requests & part \\
+N-P3O cost constraints with zero budget & enforce limits instead of pricing them & limit violations 0\%, but 5.87 to \SI{4.13}{m/s} & no \\
+charge on the gap of same-side wheels ($-10$) & 20 of 28 self-contact falls & same-side contacts 19 to 8, left-right 1 to 7 & no \\
+\multicolumn{4}{@{}l}{\emph{Control and stance}} \\
+side-step and turn requests; wheel place ($-2$), hip speed ($-0.05$), landing pay (0.15) & 7 of 8 behaviour defects: requests never sent, stance never priced & side-step 0 to \SI{0.93}{m/s}, turn 0 to \SI{1.28}{rad/s}; 5.16 to \SI{4.79}{m/s} & yes \\
+charge on a folded leg under load & crouch at 1 to \SI{2}{m/s} (body at \SI{0.30}{m}) & body at \SI{0.39}{m}; start tilt 9.6 to \SI{4.5}{\degree} & yes \\
+hip charge times eight at sprint speed & front track of \SI{0.27}{m} & stance unchanged; flips on \SI{25}{\degree} & no \\
+\multicolumn{4}{@{}l}{\emph{Straight, still, slopes}} \\
+charges on the \SI{1}{s} mean error and on wobble ($-2$ each) & steady turn of 6 to \SI{24}{\degree} in \SI{8}{s} & steady turn gone only with the falling noise ceiling, not with the charges alone; yaw wobble at \SI{5}{m/s} down 10 to 25\% & yes \\
+ramps for 15\% of the robots; stop charge times four & creep and weak tracking on slopes & climbs \SI{15}{\degree} at \SI{2.2}{m/s} & yes \\
+charge on unasked motion ($-8$) & forward creep of \SI{0.19}{m/s} in a side-step & none at $\beta=1$; at $\beta=0.1$ creep halved, slopes lost & no \\
+\multicolumn{4}{@{}l}{\emph{Noise and teachers}} \\
+noise ceiling falling to 0.25 & organizers' rule: under 0.3 & plain actor $-\SI{0.4}{m/s}$; a teacher gives it back & yes \\
+KL pull to gated teachers, gate on request and speed & no single reward kept speed and control & speed held for 1000 iterations; straight at every speed & yes \\
+hardware wheel 33 to \SI{35}{rad/s}; mid teacher & 3 and \SI{4}{m/s} overrun by 0.5 and \SI{0.3}{m/s} & overrun at \SI{3}{m/s} 0.51 to \SI{0.27}{m/s}; slopes kept & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
