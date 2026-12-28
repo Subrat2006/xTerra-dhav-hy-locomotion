@@ -1,0 +1,5 @@
+terrain,n_runs,vx_err_rms_mean,yaw_err_rms_mean,track_lin_exp_mean,leg_tau_mean_mean,wheel_tau_mean_mean,leg_tau_rate_mean_mean,wheel_tau_rate_mean_mean,wheel_speed_mean_mean,wheel_slip_mean_mean,cot_mean,power_mean_mean,pitch_rms_mean,height_std_mean,progress_m_mean,ascent_m_mean,height_err_rms_mean,pitch_err_rms_mean,roll_err_rms_mean,grf_norm_mean,grf_foot_peak_mean,grf_asym_mean,alive_frac_mean
+flat,11,0.028184,0.10029,0.8803,8.9796,1.2272,0.84445,0.14015,3.3123,0.019384,0.25851,16.569,0.037361,0.0033703,3.7503,0.018606,0.021053,0.037385,0.017579,1.0087,269.34,0.13503,1
+uneven,11,0.040072,0.13771,0.87089,8.9355,1.2813,4.4963,1.784,3.2771,0.033584,0.35263,21.801,0.039235,0.0053196,3.6657,0.018606,0.0185,0.039266,0.020257,1.005,269.34,0.13615,1
+stairs,11,0.28219,0.12187,0.59877,9.5424,2.1019,7.7366,8.5071,2.2898,0.17892,8.3352,38.928,0.081852,0.0043037,0.58848,0.023921,0.020123,0.084249,0.022668,1.0448,309.62,0.22609,1
+AGG(mean over terrain),33,0.11681,0.11996,0.78332,9.1525,1.5368,4.3591,3.4771,2.9597,0.077296,2.9821,25.766,0.052816,0.0043312,2.6681,0.020378,0.019892,0.053633,0.020168,1.0195,282.77,0.16576,1
