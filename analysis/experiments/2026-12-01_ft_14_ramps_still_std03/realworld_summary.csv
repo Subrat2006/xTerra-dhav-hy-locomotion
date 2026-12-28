@@ -1,0 +1,2 @@
+checkpoint,suite_version,open_dash,steered_dash,push,course,falls,invalid_trials,median_100m_s,best_100m_s,median_stop_m,median_drift_open_m,impact_p99_bw,leg_speed_over85_pct,leg_torque_sat_pct,leg_torque_demand_excess_pct,course_vx_rmse,course_wz_rmse
+logs/him_rsl_rl/mjlab/highspeed/phase1/2026-12-01_15-27-22_ft_14_ramps_still_std03_20261201_200708/model_149.pt,realworld_v2,4/15,10/10,4/5,3/5,2,0,27.54,26.6,5.54,4.0,4.25,0.57,14.55,13.66,1.046,0.328

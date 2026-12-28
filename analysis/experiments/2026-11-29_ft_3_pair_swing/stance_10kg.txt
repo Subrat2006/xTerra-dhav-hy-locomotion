@@ -1,0 +1,6 @@
+ft_3_pair_swin/model_100     10kg vx1 v=1.11 pitch= +0.1 h=0.392 | thigh F +0.30 R +0.28  calf F -0.28 R -0.15  hip FL -0.01 RL -0.00 | axle x-x0: F -0.053 R -0.064  z-z0: F +0.049 R +0.047  track F 0.391 R 0.395
+ft_3_pair_swin/model_100     10kg vx2 v=2.26 pitch= -1.4 h=0.364 | thigh F +0.21 R +0.28  calf F -0.42 R -0.48  hip FL -0.01 RL -0.01 | axle x-x0: F -0.008 R -0.002  z-z0: F +0.070 R +0.083  track F 0.394 R 0.390
+ft_3_pair_swin/model_125     10kg vx1 v=1.14 pitch= -1.9 h=0.379 | thigh F +0.27 R +0.39  calf F -0.32 R -0.28  hip FL -0.00 RL -0.00 | axle x-x0: F -0.041 R -0.069  z-z0: F +0.054 R +0.073  track F 0.395 R 0.395
+ft_3_pair_swin/model_125     10kg vx2 v=2.30 pitch= -2.8 h=0.343 | thigh F +0.10 R +0.37  calf F -0.47 R -0.62  hip FL -0.00 RL -0.00 | axle x-x0: F +0.027 R -0.001  z-z0: F +0.084 R +0.112  track F 0.395 R 0.395
+ft_3_pair_swin/model_149     10kg vx1 v=1.09 pitch= -4.0 h=0.408 | thigh F +0.29 R +0.39  calf F -0.08 R -0.16  hip FL +0.00 RL -0.03 | axle x-x0: F -0.087 R -0.094  z-z0: F +0.022 R +0.061  track F 0.395 R 0.382
+ft_3_pair_swin/model_149     10kg vx2 v=2.31 pitch= -2.2 h=0.365 | thigh F +0.10 R +0.27  calf F -0.38 R -0.50  hip FL +0.01 RL +0.01 | axle x-x0: F +0.019 R +0.005  z-z0: F +0.067 R +0.088  track F 0.405 R 0.395

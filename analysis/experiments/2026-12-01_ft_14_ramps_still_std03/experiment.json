@@ -1,0 +1,19 @@
+{
+  "name": "ft_14_ramps_still_std03",
+  "created": "2026-12-01T20:07:08",
+  "goal": "ft_13_ramps_still with the training noise capped at 0.3: the plain actor, no teacher. The organizers said on 2026-12-01 that the mean action std must go to 0.3 or less in training; every checkpoint of this line trains at about 1.2. This run is the control of the capped students (ts_6, ts_7): it shows what the cap does by itself.",
+  "hypothesis": "Scoring and the robot run the policy without noise, while training optimizes it under noise of 1.2 (most outputs near 0.8, a few near 2.4). Under a cap of 0.3 with the entropy bonus off, PPO optimizes nearly the policy that is deployed. Earlier tests: with realistic motors a cap at 0.5 removed the realistic falls at no speed cost (sprint_dr_anneal_check), without them it cost 0.4-0.6 m/s (noise_anneal_check). The cap is applied at the load, so the noise does not come down gradually; if that hurts, the next step is a cap that falls over the first iterations.",
+  "success": "Against ft_13_ramps_still (same recipe and seed, noise about 1.2), last three checkpoints, 10 kg. The mean action std is 0.30 or less in the log. PASS: flat best speed not more than 0.15 m/s lower, no slope row of slope_probe.py worse by more than 0.1 m/s or 0.1 rad/s, realistic falls and self-collisions no more. BETTER if falls or self-collisions are clearly fewer (more than 3 of 105) or the start tilt is lower. FAIL if speed drops by more than 0.3 m/s. And for the students: ts_6 and ts_7 count as a gain of the teacher only if they beat this run, not only ft_13.",
+  "changes": "ft_13_ramps_still plus --max_std 0.3 --entropy_coef 0.",
+  "run_name": "ft_14_ramps_still_std03_20261201_200708",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "agile",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "2026-12-01_ft_13_ramps_still",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=ft_14_ramps_still_std03_20261201_200708 \\\n  scripts/train_hs_dhav1w.sh --training_stage agile --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt --warm_start_keep_cap --save_interval 25 --reward_param wheel_placement.free_z=0.04 --reward_weight mean_tracking=-1.0 --ramp_fraction 0.15 --reward_weight no_command_motion=-0.02 --max_std 0.3 --entropy_coef 0 \"$@\""
+}

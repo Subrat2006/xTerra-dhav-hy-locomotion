@@ -1,0 +1,19 @@
+{
+  "name": "ft_9_stand_straight",
+  "created": "2026-11-30T04:34:51",
+  "goal": "On the plain recipe of ft_0_control: do a tighter folded-leg allowance and a charge on the sideways speed and yaw rate kept on average give an upright launch and a straight line under forward-only requests, without losing speed?",
+  "hypothesis": "Measured on ft_0_control (2026-11-30_accel_stance_drift_probe, 10 kg): launching to 4-6 m/s the rear legs fold 12-15 cm, the body drops to 0.33-0.35 m and tilts 9-11 deg; under a forward-only request the robot turns up to 24 deg and ends up to 3 m beside its line in 8 s, worst at a 3 m/s request. The fold is free up to 8 cm (wheel_placement.free_z); with 4 cm ft_4 launched at 5-6 deg with the rear legs 8 cm folded and lost no top speed. The drift is free because the yaw and sideways tracking rewards score single steps, and the trot's own yaw wobble (0.15-0.25 rad/s RMS) is wider than the yaw kernel; mean_tracking (new, 2026-11-30) charges the error of the 1 s mean instead. No pair pay, swing charge or sweep change: this is ft_0 plus the two fixes (team decision 2026-11-30).",
+  "success": "Against ft_0_control (same seed), last three checkpoints, 10 kg. PASS: launch to 5 m/s (accel_drift.py) with peak tilt 7 deg or less, body not under 0.36 m and the loaded rear wheels lifted 0.09 m or less; under forward-only requests of 1 to 6 m/s the heading turns 3 deg or less in the 8 s run in every case, with and without payload; best speed of the request ladder with 10 kg not more than 0.15 m/s under the control's 5.11-5.17; body at 0.38 m or higher at a 2 m/s request; sideways at 1.0 m/s 0.85 or more and turning at 1.5 rad/s 1.15 or more; realistic falls not more than the control's 10-11 of 105; clean gate box. PARTIAL: one of launch and drift fixed. FAIL: more than 0.3 m/s lost, or side-steps or turns lost. One seed.",
+  "changes": "ft_0_control plus --reward_param wheel_placement.free_z=0.04 --reward_weight mean_tracking=-1.0 (new reward term, sideways and yaw axes).",
+  "run_name": "ft_9_stand_straight_20261130_043451",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "agile",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=ft_9_stand_straight_20261130_043451 \\\n  scripts/train_hs_dhav1w.sh --training_stage agile --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt --warm_start_keep_cap --save_interval 25 --reward_param wheel_placement.free_z=0.04 --reward_weight mean_tracking=-1.0 \"$@\""
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ft_6_sweep_stand",
+  "created": "2026-11-30T04:07:39",
+  "goal": "Do the two changes that helped in the second fine-tune set work together: the longer sweep pay (ft_5: fewest falls at the control's speed) and the tighter folded-leg allowance (ft_4: body back up at 1-2 m/s)?",
+  "hypothesis": "ft_5_pair_swing_sweep had 3-5 realistic falls of 105 at 4.96-5.03 m/s with 10 kg (control: 10-11 falls at 5.06-5.10) but rolls at a 2 m/s request with the body at 0.35-0.37 m. ft_4_pair_swing_stand rolls at 0.38-0.40 m with half the start tilt and no speed lost, with 7-14 falls. Each is one change on ft_3; this run has both. It is the candidate recipe for a longer run. The pair pay and the swing charge are kept only because ft_5 has them; ft_3 showed they barely change the gait.",
+  "success": "Against ft_5_pair_swing_sweep and ft_4_pair_swing_stand, last three checkpoints. PASS: body at 0.38 m or higher at a 2 m/s request with 10 kg in all three (stance_10kg.txt); best speed of the request ladder with 10 kg (cot.csv) 5.0 m/s or more; 2 or fewer realistic falls of 105 in each; sideways at 1.0 m/s 0.85 or more and turning at 1.5 rad/s 1.15 or more; clean gate box. PARTIAL: 3-5 falls (ft_5's level) with the rest passed. FAIL: more than 5 falls in any checkpoint, or the body under 0.36 m, or the ladder speed under 4.8 m/s. Read the fall counts with ft_8_sweep_stand_s42 (this run with another seed): a difference smaller than the one between the two seeds is not shown.",
+  "changes": "ft_5_pair_swing_sweep plus --reward_param wheel_placement.free_z=0.04 (the one change of ft_4).",
+  "run_name": "ft_6_sweep_stand_20261130_040739",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "agile",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=ft_6_sweep_stand_20261130_040739 \\\n  scripts/train_hs_dhav1w.sh --training_stage agile --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt --warm_start_keep_cap --save_interval 25 --reward_weight sprint_pair=1.0 --reward_weight swing_height=-0.5 --reward_weight sprint_sweep=1.67 --reward_param sprint_sweep.max_push=2.5 --reward_param wheel_placement.free_z=0.04 \"$@\""
+}

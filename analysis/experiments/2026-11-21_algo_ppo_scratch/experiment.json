@@ -1,0 +1,19 @@
+{
+  "name": "algo_ppo_scratch",
+  "created": "2026-11-21T15:18:29",
+  "goal": "Algorithm ablation, PPO arm: our PPO recipe trained from scratch, as the reference for FastTD3 and FastSAC.",
+  "hypothesis": "PPO is our production algorithm; it needs many samples but is stable. It sets the baseline the off-policy methods must beat on samples or wall-clock.",
+  "success": "Judged against the other two arms of the algorithm ablation (same stage, robots, seed and environment steps): learning curves against environment steps and wall-clock (speed cap, episode length, velocity tracking error, falls), then the final and best checkpoints scored with scripts/score_models.sh (safe dash speed). No pass mark: this is a comparison for the report. One seed only, so differences smaller than the spread between checkpoints are not conclusive.",
+  "changes": "PPO (XTerraPPO, symmetry on), from scratch on the robust stage.",
+  "run_name": "algo_ppo_scratch_20261121_151829",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "robust",
+  "iterations": 1500,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "",
+  "keep_cap": false,
+  "symmetry": true,
+  "baseline": "submission/final.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=1500 RUN_NAME=algo_ppo_scratch_20261121_151829 \\\n  scripts/train_hs_dhav1w.sh --training_stage robust --seed 41 --save_interval 100 \"$@\""
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ft_3_pair_swing",
+  "created": "2026-11-29T22:35:14",
+  "goal": "Do the pay for a diagonal wheel pair on the ground and the charge on high swing lift keep ft_2's stability without its speed loss when every robot stays on the official motors?",
+  "hypothesis": "ft_2 had 0-1 realistic falls of 105 against the control's 10-11, but 4.4 m/s with 10 kg against 5.1. ft_1, which differs from the control only by the measured motors, lost the same speed (4.0-4.7 m/s), so the loss probably came from the motor option and not from the two rewards. This run is ft_2 without the motor option. The control keeps its speed on the measured motors without having trained on them (5.09-5.13 m/s against 5.06-5.10), so training on the official curve does not cost the hardware dash in simulation.",
+  "success": "Against ft_0_control (same code and seed) and ft_2, last three checkpoints. PASS: 2 or fewer realistic falls of 105 in each, top speed with 10 kg not more than 0.2 m/s under the control's (4.86 m/s or more on the scorecard), clean gate box. PARTIAL: falls as low, speed between ft_2's and that line. FAIL: more than 2 falls. Also read: pair share and ground share at top speed (cot.csv), plane dash finishes, body height at 2 m/s (stance_10kg.txt). One seed.",
+  "changes": "ft_0_control plus --reward_weight sprint_pair=1.0 --reward_weight swing_height=-0.5, which is ft_2 without --bench_motor_fraction.",
+  "run_name": "ft_3_pair_swing_20261129_223514",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "agile",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=ft_3_pair_swing_20261129_223514 \\\n  scripts/train_hs_dhav1w.sh --training_stage agile --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-29_07-44-41_agile_wide_v1_20261126_224609/model_1500.pt --warm_start_keep_cap --save_interval 25 --reward_weight sprint_pair=1.0 --reward_weight swing_height=-0.5 \"$@\""
+}

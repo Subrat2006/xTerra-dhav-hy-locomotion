@@ -1,0 +1,13 @@
+{
+  "name": "envcheck_terrain_rewards",
+  "created": "2026-11-04T00:51:30",
+  "retrospective": true,
+  "written": "2026-11-10",
+  "goal": "Short checks of the terrain and reward changes made before the skating attempt.",
+  "runs": [
+    "logs/him_rsl_rl/mjlab/phase1/phase1/2026-11-04_00-51-30_envcheck_dbg",
+    "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-04_00-52-12_envcheck_terrain",
+    "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-04_01-08-01_envcheck_rewards"
+  ],
+  "evidence": []
+}

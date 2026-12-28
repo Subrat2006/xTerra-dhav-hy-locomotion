@@ -1,0 +1,8 @@
+{
+  "name": "hardware_plausibility",
+  "created": "2026-11-10T15:00:00",
+  "goal": "Would our policies gaits be plausible on the real DHAV-1W, not just in sim?",
+  "non_training": true,
+  "script": "check_hardware.py",
+  "results": "hardware.csv"
+}
