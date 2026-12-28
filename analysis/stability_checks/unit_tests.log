@@ -1,0 +1,33 @@
+test_demotes_with_zero_tracking_exposure (test_stability.CurriculumTests.test_demotes_with_zero_tracking_exposure) ... ok
+test_good_survival_without_exposure_cannot_promote (test_stability.CurriculumTests.test_good_survival_without_exposure_cannot_promote) ... ok
+test_manual_reset_does_not_certify_tracking (test_stability.CurriculumTests.test_manual_reset_does_not_certify_tracking) ... ok
+test_migrates_old_endpoint_counters_and_clamps_cap (test_stability.CurriculumTests.test_migrates_old_endpoint_counters_and_clamps_cap) ... ok
+test_overspeed_and_oscillation_do_not_pass (test_stability.CurriculumTests.test_overspeed_and_oscillation_do_not_pass) ... ok
+test_promotion_requires_two_passing_windows (test_stability.CurriculumTests.test_promotion_requires_two_passing_windows) ... ok
+test_clamped_noise_parameter_can_recover (test_stability.PhysicsAndEvaluationTests.test_clamped_noise_parameter_can_recover) ... ok
+test_compiled_wheel_contacts_match_canonical_model (test_stability.PhysicsAndEvaluationTests.test_compiled_wheel_contacts_match_canonical_model) ... ok
+test_contact_guard_is_idempotent (test_stability.PhysicsAndEvaluationTests.test_contact_guard_is_idempotent) ... ok
+test_contact_probe_reports_upward_ground_force (test_stability.PhysicsAndEvaluationTests.test_contact_probe_reports_upward_ground_force) ... ok
+test_csv_does_not_overwrite_other_loads (test_stability.PhysicsAndEvaluationTests.test_csv_does_not_overwrite_other_loads) ... ok
+test_nan_in_payload_state_terminates_even_with_finite_robot (test_stability.PhysicsAndEvaluationTests.test_nan_in_payload_state_terminates_even_with_finite_robot) ... ok
+test_presets_preserve_contract_and_easy_population (test_stability.PhysicsAndEvaluationTests.test_presets_preserve_contract_and_easy_population) ... ok
+test_steady_report_excludes_the_command_ramp (test_stability.PhysicsAndEvaluationTests.test_steady_report_excludes_the_command_ramp) ... ok
+test_transient_threshold_crossing_is_not_settling (test_stability.PhysicsAndEvaluationTests.test_transient_threshold_crossing_is_not_settling) ... ok
+test_bounds_across_abrupt_mid_ramp_reversals (test_stability.ReferenceTests.test_bounds_across_abrupt_mid_ramp_reversals) ... ok
+test_descriptor_is_plain_yaml_and_rejects_nan (test_stability.ReferenceTests.test_descriptor_is_plain_yaml_and_rejects_nan) ... ok
+test_descriptor_roundtrip_identical_trajectory (test_stability.ReferenceTests.test_descriptor_roundtrip_identical_trajectory) ... ok
+test_old_descriptor_keeps_raw_commands (test_stability.ReferenceTests.test_old_descriptor_keeps_raw_commands) ... ok
+test_probe_never_exceeds_reverse_limit (test_stability.ReferenceTests.test_probe_never_exceeds_reverse_limit) ... ok
+test_reaches_and_holds_exact_goal (test_stability.ReferenceTests.test_reaches_and_holds_exact_goal) ... ok
+test_reference_does_not_become_raw_command (test_stability.ReferenceTests.test_reference_does_not_become_raw_command) ... ok
+test_subset_reset_cannot_move_other_environments (test_stability.ReferenceTests.test_subset_reset_cannot_move_other_environments) ... ok
+test_ema_filters_the_reference_and_velocity_together (test_stability.RewardStateTests.test_ema_filters_the_reference_and_velocity_together) ... ok
+test_progress_survives_continuous_reference (test_stability.RewardStateTests.test_progress_survives_continuous_reference) ... ok
+test_ramp_is_not_a_new_command_segment (test_stability.RewardStateTests.test_ramp_is_not_a_new_command_segment) ... ok
+test_stance_leg_sweep_is_not_wheel_slip (test_stability.RewardStateTests.test_stance_leg_sweep_is_not_wheel_slip) ... ok
+test_support_switch_does_not_pay_for_one_tick_chatter (test_stability.RewardStateTests.test_support_switch_does_not_pay_for_one_tick_chatter) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 1.580s
+
+OK

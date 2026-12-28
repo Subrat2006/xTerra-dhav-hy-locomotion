@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "legacy",
+    "cruise_mean": 2.969074006048625,
+    "peak_smoothed_accel": 6.503992080688481,
+    "max_tilt_deg": 6.014477452398722,
+    "total_absolute_work_J": 2825.2572680001963,
+    "mean_contact_slip": 0.13486030552040273
+  },
+  {
+    "mode": "bounded_reference",
+    "cruise_mean": 2.9708826157870707,
+    "peak_smoothed_accel": 1.749144792556756,
+    "max_tilt_deg": 4.924377975154768,
+    "total_absolute_work_J": 2459.8850640011783,
+    "mean_contact_slip": 0.11332623714030393
+  }
+]

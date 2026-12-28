@@ -1,0 +1,288 @@
+.venv/lib/python3.12/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has 3 keyframes; only the first one will be used.
+  self._add_entities()
+.venv/lib/python3.12/site-packages/mjlab/scene/scene.py:66: UserWarning: Entity 'robot' has non-default <option> fields (cone, impratio, integrator, timestep) that will not be propagated by MjSpec.attach(). Use MujocoCfg instead.
+  self._add_entities()
+WARNING: Attach conflict when attaching 'dhav1w' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002, child has 0.0005, keeping parent value
+impratio: parent has 1, child has 100, keeping parent value
+integrator: parent has 0, child has 1, keeping parent value
+cone: parent has 0, child has 1, keeping parent value
+
+Warp CUDA error 100: no CUDA-capable device is detected (in function init_cuda_driver, /builds/omniverse/warp/warp/native/cuda_util.cpp:319)
+Warp 1.15.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "CPU"
+   Kernel cache:
+     /tmp/xterra-warp-cache/1.15.0
+.venv/lib/python3.12/site-packages/mjlab/sim/sim.py:252: UserWarning: Attach conflict when attaching 'dhav1w' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002, child has 0.0005, keeping parent value
+impratio: parent has 1, child has 100, keeping parent value
+integrator: parent has 0, child has 1, keeping parent value
+cone: parent has 0, child has 1, keeping parent value
+  compiled = spec.compile()
+Module mujoco_warp._src.render_util 8c4c0ff load on device 'cpu' took 1.15 ms  (cached)
+Module mujoco_warp._src.bvh 4c24a39 load on device 'cpu' took 0.28 ms  (cached)
+
++--------------------------------+
+|        Base Environment        |
++------------------------+-------+
+| Property               | Value |
++------------------------+-------+
+| Number of environments | 4     |
+| Environment device     | cpu   |
+| Environment seed       | None  |
+| Physics step-size      | 0.005 |
+| Environment step-size  | 0.02  |
++------------------------+-------+
+
+[INFO] <EventManager> contains 3 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++--------+----------------------------+
+| Index  | Name                       |
++--------+----------------------------+
+|   0    | reset_base                 |
+|   1    | reset_robot_joints         |
+|   2    | base_inertia               |
+|   3    | payload                    |
+|   4    | payload_on_robot           |
+|   5    | surface                    |
++--------+----------------------------+
++---------------------------------------+
+| Active Event Terms in Mode: 'startup' |
++------------+--------------------------+
+|   Index    | Name                     |
++------------+--------------------------+
+|     0      | encoder_bias             |
++------------+--------------------------+
++------------------------------------+
+| Active Event Terms in Mode: 'step' |
++----------+-------------------------+
+|  Index   | Name                    |
++----------+-------------------------+
+|    0     | trunk_impulse           |
++----------+-------------------------+
++-----------------------------+
+| Domain Randomization Fields |
++-------+---------------------+
+| Index | Field Name          |
++-------+---------------------+
+|   0   | body_mass           |
+|   1   | body_ipos           |
+|   2   | body_inertia        |
+|   3   | body_iquat          |
+|   4   | body_subtreemass    |
+|   5   | dof_invweight0      |
+|   6   | body_invweight0     |
+|   7   | tendon_length0      |
+|   8   | tendon_invweight0   |
+|   9   | actuator_acc0       |
+|   10  | eq_solref           |
+|   11  | geom_friction       |
+|   12  | dof_frictionloss    |
+|   13  | geom_solref         |
++-------+---------------------+
+
+Module repeat_array_kernel_f3ffbc3f 79eb477 load on device 'cpu' took 0.22 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 78310a2 load on device 'cpu' took 0.14 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f cd5447a load on device 'cpu' took 0.14 ms  (cached)
+Module repeat_array_kernel_f3ffbc3f 59c218b load on device 'cpu' took 0.13 ms  (cached)
+[INFO] <CommandManager> contains 2 active terms.
++--------------------------------------------+
+|            Active Command Terms            |
++-------+-----------+------------------------+
+| Index | Name      |          Type          |
++-------+-----------+------------------------+
+|   0   | twist     | XTerraVelocityCommand  |
+|   1   | base_pose | UniformBasePoseCommand |
++-------+-----------+------------------------+
+
+[INFO] <ActionManager> contains 8 active terms.
++---------------------------------+
+| Active Action Terms (shape: 16) |
++--------+---------+--------------+
+| Index  | Name    |    Dimension |
++--------+---------+--------------+
+|   0    | Pos_FL  |            3 |
+|   1    | Vel_FL  |            1 |
+|   2    | Pos_FR  |            3 |
+|   3    | Vel_FR  |            1 |
+|   4    | Pos_RL  |            3 |
+|   5    | Vel_RL  |            1 |
+|   6    | Pos_RR  |            3 |
+|   7    | Vel_RR  |            1 |
++--------+---------+--------------+
+
+[INFO] <ObservationManager> contains 2 groups.
++------------------------------------------------------------+
+| Active Observation Terms in Group: 'actor' (shape: (360,)) |
++--------+-------------------------+-------------------------+
+| Index  | Name                    |          Shape          |
++--------+-------------------------+-------------------------+
+|   0    | command                 |     (18,)  ← 6×(3,)     |
+|   1    | base_ang_vel            |     (18,)  ← 6×(3,)     |
+|   2    | projected_gravity       |     (18,)  ← 6×(3,)     |
+|   3    | joint_pos               |     (96,)  ← 6×(16,)    |
+|   4    | joint_vel               |     (96,)  ← 6×(16,)    |
+|   5    | actions                 |     (96,)  ← 6×(16,)    |
+|   6    | pose_commands           |     (18,)  ← 6×(3,)     |
++--------+-------------------------+-------------------------+
++-------------------------------------------------------------+
+| Active Observation Terms in Group: 'critic' (shape: (414,)) |
++----------+------------------------------------+-------------+
+|  Index   | Name                               |    Shape    |
++----------+------------------------------------+-------------+
+|    0     | command                            |     (3,)    |
+|    1     | base_ang_vel                       |     (3,)    |
+|    2     | projected_gravity                  |     (3,)    |
+|    3     | joint_pos                          |    (16,)    |
+|    4     | joint_vel                          |    (16,)    |
+|    5     | actions                            |    (16,)    |
+|    6     | pose_commands                      |     (3,)    |
+|    7     | base_lin_vel                       |     (3,)    |
+|    8     | height_scan                        |    (187,)   |
+|    9     | foot_air_time                      |     (4,)    |
+|    10    | foot_contact                       |     (4,)    |
+|    11    | foot_contact_forces                |    (12,)    |
+|    12    | foot_terrain_history               |    (144,)   |
++----------+------------------------------------+-------------+
+
+[INFO] <TerminationManager> contains 4 active terms.
++-----------------------------------+
+|      Active Termination Terms     |
++-------+----------------+----------+
+| Index | Name           | Time Out |
++-------+----------------+----------+
+|   0   | time_out       |   True   |
+|   1   | base_contact   |  False   |
+|   2   | bad_root_state |  False   |
+|   3   | fell_over      |  False   |
++-------+----------------+----------+
+
+[INFO] <RewardManager> contains 48 active terms.
++------------------------------------------------+
+|              Active Reward Terms               |
++-------+------------------------------+---------+
+| Index | Name                         |  Weight |
++-------+------------------------------+---------+
+|   0   | track_lin_vel_x              |     1.0 |
+|   1   | track_lin_vel_x_lin          |     0.3 |
+|   2   | track_lin_vel_y_lin          |    0.75 |
+|   3   | track_lin_vel_y              |     1.5 |
+|   4   | track_avg_lin_vel_xy         |     0.5 |
+|   5   | track_ang_vel_z              |     1.5 |
+|   6   | lin_vel_z                    |    -1.0 |
+|   7   | ang_vel_xy                   |   -0.05 |
+|   8   | flat_orientation             |    -2.5 |
+|   9   | base_height                  |    -5.0 |
+|   10  | joint_torques                |  -2e-05 |
+|   11  | action_rate                  |   -0.08 |
+|   12  | smoothness                   |   -0.04 |
+|   13  | wheel_action_rate            |   -0.01 |
+|   14  | wheel_action_smoothness      |  -0.005 |
+|   15  | wheel_air_dwell              |    -1.0 |
+|   16  | wheel_contact_cycles         |  -0.005 |
+|   17  | soft_landing                 |  -0.002 |
+|   18  | joint_deviation_hip          |    -0.1 |
+|   19  | joint_pos_penalty            |    -0.5 |
+|   20  | stand_still                  |    -0.5 |
+|   21  | no_command_motion            |  -0.005 |
+|   22  | directional_progress         |     1.0 |
+|   23  | off_direction                |    -0.5 |
+|   24  | ground_reaction_force_moving |  -2e-05 |
+|   25  | track_ang_vel_z_lin          |     0.3 |
+|   26  | joint_pos_limits             |    -5.0 |
+|   27  | joint_vel_limits             |    -1.0 |
+|   28  | wheel_speed_limit            |    -1.0 |
+|   29  | self_collision               |    -5.0 |
+|   30  | com_over_wheels              |   -20.0 |
+|   31  | wheel_rolling                |     0.5 |
+|   32  | mechanical_power             | -0.0002 |
+|   33  | payload_shake                |    -0.2 |
+|   34  | skate_push                   |     1.0 |
+|   35  | skate_gait                   |    -0.1 |
+|   36  | skate_swing                  |    0.03 |
+|   37  | skate_support_switch         |    0.04 |
+|   38  | skate_glide_slip             |    -0.5 |
+|   39  | track_lin_vel_x_tight        |     1.0 |
+|   40  | reference_acceleration       |   -0.08 |
+|   41  | base_jerk                    |   -0.02 |
+|   42  | wheel_action_saturation      |  -0.001 |
+|   43  | stalled                      |    -0.5 |
+|   44  | lift_wheels_when_stalled     |     0.5 |
+|   45  | lift_blocked_wheel           |    0.25 |
+|   46  | lift_body_when_stalled       |     0.5 |
+|   47  | fall_penalty                 |  -200.0 |
++-------+------------------------------+---------+
+
+[INFO] <CurriculumManager> contains 2 active terms.
++-------------------------+
+| Active Curriculum Terms |
++-------+-----------------+
+| Index | Name            |
++-------+-----------------+
+|   0   | terrain_levels  |
+|   1   | speed_levels    |
++-------+-----------------+
+
+[INFO] <MetricsManager> contains 1 active terms.
++-------------------------+
+|   Active Metrics Terms  |
++-------+-----------------+
+| Index | Name            |
++-------+-----------------+
+|   0   | mean_action_acc |
++-------+-----------------+
+
+[INFO] <NullRecorderManager> (inactive)
+Module reset_data__locals__reset_xfrc_applied_aec370af 400b230 load on device 'cpu' took 0.24 ms  (cached)
+Module reset_data__locals__reset_M_96396a8d 60c2c68 load on device 'cpu' took 0.15 ms  (cached)
+Module reset_data__locals__reset_mocap_b321694c 8e4c5cb load on device 'cpu' took 0.13 ms  (cached)
+Module reset_data__locals__reset_contact_88cd7446 1e3096c load on device 'cpu' took 0.13 ms  (cached)
+Module reset_data__locals__reset_sleep_1c5b28e7 49df446 load on device 'cpu' took 0.13 ms  (cached)
+Module reset_data__locals__reset_nworld_1ba8fb6e e51a29e load on device 'cpu' took 0.13 ms  (cached)
+Module mujoco_warp._src.io 2ee95eb load on device 'cpu' took 0.34 ms  (cached)
+Module mujoco_warp._src.smooth cf1fd1b load on device 'cpu' took 0.40 ms  (cached)
+Module _small_cholesky_factorize_block__locals__kernel_e31ae7f6 965bbcd load on device 'cpu' took 0.20 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_74c7d8fe 2012717 load on device 'cpu' took 0.14 ms  (cached)
+Module _small_cholesky_solve_block__locals__kernel_2df83fc3 4651f94 load on device 'cpu' took 0.15 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_569fe69b c2c85d3 load on device 'cpu' took 0.13 ms  (cached)
+Module _nxn_broadphase__locals__kernel_cd21dc9b c36e033 load on device 'cpu' took 0.23 ms  (cached)
+Module ccd_hfield_kernel_builder__locals__ccd_hfield_kernel_0d470a88 6792dc8 load on device 'cpu' took 0.32 ms  (cached)
+Module ccd_hfield_kernel_builder__locals__ccd_hfield_kernel_9351116c f82451d load on device 'cpu' took 0.33 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_a7343ea3 d4e0dd5 load on device 'cpu' took 0.31 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3c2dbb73 259430d load on device 'cpu' took 0.30 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_cbeadd26 a59b6c3 load on device 'cpu' took 0.30 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_a33400a1 c8f8a11 load on device 'cpu' took 0.27 ms  (cached)
+Module mujoco_warp._src.constraint 2ae647e load on device 'cpu' took 0.17 ms  (cached)
+Module _equality_weld__locals__kernel_b81278e4 2b3d517 load on device 'cpu' took 0.29 ms  (cached)
+Module _friction_dof__locals__kernel_0cd98302 b5f9109 load on device 'cpu' took 0.27 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_7e77232e 6aaf2dc load on device 'cpu' took 0.25 ms  (cached)
+Module _efc_contact_init__locals__kernel_db957632 9a7a7a4 load on device 'cpu' took 0.18 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_15133f64 8368ac3 load on device 'cpu' took 0.24 ms  (cached)
+Module _efc_contact_update__locals__kernel_e1a06f21 6dca823 load on device 'cpu' took 0.15 ms  (cached)
+Module mujoco_warp._src.sensor b7b2442 load on device 'cpu' took 0.37 ms  (cached)
+Module mujoco_warp._src.forward c3fa917 load on device 'cpu' took 0.23 ms  (cached)
+Module mujoco_warp._src.passive 2679d9e load on device 'cpu' took 0.25 ms  (cached)
+Module _qfrc_smooth__locals__kernel_3ac7164a 5503b5a load on device 'cpu' took 0.15 ms  (cached)
+Module mujoco_warp._src.support eb04c70 load on device 'cpu' took 0.13 ms  (cached)
+Module _small_cholesky_factorize_solve_block__locals__kernel_2e80fc98 8657f38 load on device 'cpu' took 0.14 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_60466b99 e734150 load on device 'cpu' took 0.15 ms  (cached)
+Module _solve_init_dof__locals__kernel_03c5735a 39cb8fd load on device 'cpu' took 0.17 ms  (cached)
+Module mujoco_warp._src.solver 84779fd load on device 'cpu' took 0.29 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_fd98dad8 611e79e load on device 'cpu' took 0.15 ms  (cached)
+Module mul_m_kernel__locals___mul_m_4f80c25f 869a6d2 load on device 'cpu' took 0.14 ms  (cached)
+Module _update_constraint_efc__locals__kernel_7b921a6e b6c50bf load on device 'cpu' took 0.14 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_87c13c1d 755f00a load on device 'cpu' took 0.13 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ca4acd13 1a1ac12 load on device 'cpu' took 0.13 ms  (cached)
+Module _update_gradient_grad__locals__kernel_9e296ebd 5b72705 load on device 'cpu' took 0.13 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_f2b1c432 d4a861a load on device 'cpu' took 0.15 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_d7383433 556b304 load on device 'cpu' took 0.23 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_d431e7de acc0005 load on device 'cpu' took 0.29 ms  (cached)
+Module _contact_sort__locals__contact_sort_8d950af1 e198e80 load on device 'cpu' took 0.24 ms  (cached)
+Module mujoco_warp._src.ray 0b86524 load on device 'cpu' took 0.29 ms  (cached)
+[INFO] Wrote deploy descriptor: analysis/stability_checks/robust/params/deploy.yaml
+Module mujoco_warp._src.derivative bdf3a95 load on device 'cpu' took 0.31 ms  (cached)
+Module _next_time_builder__locals___next_time_8c8bbcbc 1f23b87 load on device 'cpu' took 0.20 ms  (cached)
+SMOKE PASSED {'stage': 'robust', 'steps': 17, 'actor': [4, 360], 'critic': [4, 414], 'finite': True, 'force_reset': True}

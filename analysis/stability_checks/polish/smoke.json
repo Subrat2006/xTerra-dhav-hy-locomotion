@@ -1,0 +1,14 @@
+{
+  "stage": "polish",
+  "steps": 21,
+  "actor": [
+    4,
+    360
+  ],
+  "critic": [
+    4,
+    414
+  ],
+  "finite": true,
+  "force_reset": true
+}

@@ -1,0 +1,28 @@
+note: Training-only metadata; not read by any deploy consumer.
+reward_velocity_reference:
+  version: 1
+  type: cubic_velocity
+  acceleration:
+  - 2.5
+  - 1.0
+  - 2.0
+  braking:
+  - 2.5
+  - 1.2
+  - 2.5
+  jerk:
+  - 8.0
+  - 4.0
+  - 8.0
+  max_lateral_acceleration: 2.0
+training_physics:
+  timestep: 0.005
+  integrator: implicitfast
+  impratio: 100.0
+  leg_delay_physics_steps:
+  - - 1
+    - 5
+  - - 1
+    - 5
+  - - 0
+    - 4
