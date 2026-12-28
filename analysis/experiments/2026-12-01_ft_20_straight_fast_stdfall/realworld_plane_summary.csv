@@ -1,0 +1,2 @@
+checkpoint,suite_version,open_dash,steered_dash,push,course,falls,invalid_trials,median_100m_s,best_100m_s,median_stop_m,median_drift_open_m,impact_p99_bw,leg_speed_over85_pct,leg_torque_sat_pct,leg_torque_demand_excess_pct,course_vx_rmse,course_wz_rmse
+logs/him_rsl_rl/mjlab/highspeed/phase1/2026-12-01_19-11-46_ft_20_straight_fast_stdfall_20261201_225852/model_149.pt,realworld_v2_plane,0/0,3/5,0/0,0/0,1,0,18.9,18.55,13.57,,1.56,0.71,18.16,17.09,,

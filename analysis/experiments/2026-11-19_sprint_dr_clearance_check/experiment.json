@@ -1,0 +1,19 @@
+{
+  "name": "sprint_dr_clearance_check",
+  "created": "2026-11-19T22:29:32",
+  "goal": "Does a same-side axle clearance charge remove the self-collision falls of sprint_dr_noheadroom_check without costing speed?",
+  "hypothesis": "In sprint_dr_noheadroom_check and its std 0.75 twin, 13 of 15 and 37 of 38 realistic falls are self-collisions, mostly the same-side front and rear wheels hitting each other. Normal running keeps those axles 0.30 m or more apart (contact at 0.172 m, 2026-11-19_wheel_clearance_probe), and the existing self-contact charge acts only once they touch. A charge that rises from 0.25 m to contact warns earlier and should cost no speed.",
+  "success": "Against sprint_dr_noheadroom_check (same everything but the charge), scored with QUICK=1 scripts/score_experiment.sh. PASS: at most 2 self-collision falls over its last three checkpoints on days 101-115 (twin: 13), realistic falls at most 3 of 105 on at least one checkpoint, top speed with 10 kg within 0.1 m/s of the twin's, steered at least 17/20 and pushes at least 9/10 on days 106-115, clean gate box. FAIL: self-collisions not at least halved, or speed lost by more than 0.2 m/s.",
+  "changes": "As sprint_dr_noheadroom_check plus --reward_weight axle_clearance=-10 (new reward: squared share of the way from 0.25 m to wheel contact, per same-side axle pair).",
+  "run_name": "sprint_dr_clearance_check_20261119_222932",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "sprint_dr",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "analysis/experiments/2026-11-19_sprint_dr_noheadroom_check",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=sprint_dr_clearance_check_20261119_222932 \\\n  scripts/train_hs_dhav1w.sh --training_stage sprint_dr --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt --warm_start_keep_cap --save_interval 25 --entropy_coef 0 --max_std 0.5 --reward_weight torque_headroom=0 --reward_weight axle_clearance=-10 \"$@\""
+}

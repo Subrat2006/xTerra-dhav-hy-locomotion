@@ -1,0 +1,19 @@
+{
+  "name": "polish_dr_v1",
+  "created": "2026-11-15T18:44:50",
+  "goal": "Full-length polish_dr run (polish + motor strength, kp/kd error, latency on all joints, slower turf, leg friction, torque_headroom -0.5) from model_1600 at 4096 envs.",
+  "hypothesis": "polish_dr_check model_75 is the best model so far (0 falls in 105 realistic rollouts, 26.2 s, impacts 4.25 BW), but it came from 75 iterations at 1024 envs and its neighbours swung (field dashes 6-18/24). A full run at 4x the batch should give a stable policy at least as robust, and a better choice of checkpoint. Known limit going in: knee speed saturation (calf saturated 52% of steps at 6 m/s, diagnose_saturation.py) is not addressed by this stage, so torque saturation is not expected to drop much; that fix is a separate run.",
+  "success": "Judge on eval_realworld over days 101-115 (all 7 trials, 105 rollouts) for the best checkpoint (every 50 iterations), against polish_dr_check model_75 (0 falls/105, steered 27/30, median 100 m about 26.2 s, impacts 4.25 BW, torque sat 13.8%). PASS: falls <= 1/105, steered >= 27/30, median 100 m <= 26.2 s, impacts <= 4.5 BW, flat top speed >= 5.0 m/s, field dashes >= 18/24. PARTIAL: as reliable as model_75 but not faster, or faster but more falls. FAIL: best checkpoint worse than model_75 on both falls and 100 m time. Also compared with polish_v1 at matching iterations: polish_dr_v1 should have fewer falls on eval_realworld.",
+  "changes": "Same stage as 2026-11-13_polish_dr_check; 4096 envs instead of 1024, 1000 iterations instead of 150, checkpoints every 50 (--save_interval 50). Identical to polish_v1 except --training_stage polish_dr.",
+  "run_name": "polish_dr_v1_20261115_184450",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "polish_dr",
+  "iterations": 1000,
+  "num_envs": 4096,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1600.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1600.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=4096 MAX_ITER=1000 RUN_NAME=polish_dr_v1_20261115_184450 \\\n  scripts/train_hs_dhav1w.sh --training_stage polish_dr --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1600.pt --warm_start_keep_cap --save_interval 50 \"$@\""
+}

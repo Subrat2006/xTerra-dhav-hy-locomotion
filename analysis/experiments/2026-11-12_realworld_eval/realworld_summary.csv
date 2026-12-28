@@ -1,0 +1,6 @@
+checkpoint,open_dash,steered_dash,push,course,falls,median_100m_s,best_100m_s,median_stop_m,median_drift_open_m,impact_p99_bw,leg_speed_over85_pct,leg_torque_sat_pct,course_vx_rmse,course_wz_rmse
+submission/final.pt,0/15,0/10,0/5,1/5,30,,,,0.4,1.09,0.0,1.84,1.369,0.288
+logs/him_rsl_rl/mjlab/highspeed/highspeed/2026-11-06_14-31-34_field_v1_20261106_142108/model_1300.pt,0/15,8/10,5/5,5/5,2,29.1,27.68,3.73,4.0,3.66,0.18,2.54,1.282,0.237
+logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_14-51-24_sprint_v2_20261111_012006/model_1200.pt,2/15,8/10,4/5,3/5,3,27.55,27.13,4.58,4.0,5.73,1.86,12.46,0.96,0.355
+logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1600.pt,4/15,9/10,4/5,4/5,4,27.37,26.07,5.28,4.0,5.38,3.05,13.51,0.859,0.326
+logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt,3/15,10/10,5/5,3/5,2,27.34,26.27,4.94,4.0,4.95,2.76,13.96,0.969,0.345

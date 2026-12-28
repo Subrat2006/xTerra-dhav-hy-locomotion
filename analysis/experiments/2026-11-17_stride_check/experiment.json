@@ -1,0 +1,19 @@
+{
+  "name": "stride_check",
+  "created": "2026-11-17T18:09:59",
+  "goal": "Short check of the new stride stage: does moving the wheel-overspeed charge from 39 to 43 rad/s let sprint_v2 model_1998 run faster, with falls, self-collisions, cost of transport and yaw tracking unchanged?",
+  "hypothesis": "Body speed over a grounded wheel is rim speed plus backward leg sweep. model_1998 stops near 6.1 m/s in training because the pay for speed (about 1.6 per m/s) is cancelled by two steep charges: knee speed and wheels above 39 rad/s (2026-11-17_speed_barrier). The wheel charge is ours; the motor keeps positive torque up to 45 rad/s. If that charge is one of the two walls, starting it at 43 rad/s should add up to 0.35 m/s of rim speed within 150 iterations without asking more of the knee.",
+  "success": "Scored against model_1998 with the same tools. PASS: a checkpoint with top speed at 10 kg >= 5.90 m/s (model_1998: 5.63) and no-payload speed >= 6.80 m/s (6.50), 0 falls and 0 self-contacts in the 36-rollout command box, CoT at 3 m/s <= 0.35 (0.32), yaw error <= 0.58 (0.53), pushes 4/4. FAIL: speed gain under 0.15 m/s, or any fall or self-contact in the box.",
+  "changes": "New stage stride = sprint with wheel_speed_limit charged from 43 rad/s on the 45 rad/s no-load speed (was 39 on 40). Nothing else changes. Payload stays 9-11 kg in every episode.",
+  "run_name": "stride_check_20261117_180959",
+  "task": "xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1",
+  "stage": "stride",
+  "iterations": 150,
+  "num_envs": 1024,
+  "seed": 41,
+  "warm_start": "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt",
+  "keep_cap": true,
+  "symmetry": true,
+  "baseline": "submission/final.pt",
+  "train_command": "TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=stride_check_20261117_180959 \\\n  scripts/train_hs_dhav1w.sh --training_stage stride --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt --warm_start_keep_cap --save_interval 25 \"$@\""
+}

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Launch training for experiment stride_check (written by scripts/experiment.py).
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+nvidia-smi --query-gpu=memory.used,memory.total --format=csv
+TASK=xTerra-Mjlab-Velocity-HighSpeed-Dhav1w-Phase1 PY=.venv/bin/python NUM_ENVS=1024 MAX_ITER=150 RUN_NAME=stride_check_20261117_180959 \
+  scripts/train_hs_dhav1w.sh --training_stage stride --seed 41 --warm_start logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-11_19-01-25_sprint_v2_20261111_012006/model_1998.pt --warm_start_keep_cap --save_interval 25 "$@"

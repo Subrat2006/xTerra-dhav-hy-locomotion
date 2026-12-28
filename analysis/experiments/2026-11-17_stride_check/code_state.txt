@@ -1,0 +1,51 @@
+HEAD 28dd2262c96290873e8dbbed1c8e71fb38ff9e88
+
+ M .gitignore
+ M README.md
+ M scripts/_contacts.py
+ M scripts/_replay_recorder.py
+ M scripts/_scene_load.py
+ M scripts/_viz_env.py
+ M scripts/eval_hs_dhav1w.sh
+ M scripts/eval_policy_dhav1w.py
+ M scripts/mjlab/eval_speed_sweep.py
+ M scripts/mjlab/train.py
+ M scripts/play_hs_dhav1w.sh
+ M scripts/sim2sim_mujoco_dhav1w.py
+ M scripts/train_hs_dhav1w.sh
+ M submission/MODEL_CARD.md
+ M xterra_loco/deploy/mjlab_writer.py
+ M xterra_loco/mjlab/assets/dhav1w/dhav1w_constants.py
+ M xterra_loco/mjlab/rl/runner.py
+ M xterra_loco/mjlab/tasks/velocity/config/dhav1w/__init__.py
+ M xterra_loco/mjlab/tasks/velocity/config/dhav1w/phase1_env_cfg.py
+ M xterra_loco/mjlab/tasks/velocity/config/dhav1w/phase1_highspeed_env_cfg.py
+ M xterra_loco/mjlab/tasks/velocity/config/dhav1w/rl_cfg.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/commands.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/contact_nan_guard.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/curriculums.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/domain_randomization.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/go2_parity_rewards.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/observations.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/payload.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/rewards.py
+ M xterra_loco/mjlab/tasks/velocity/mdp/terminations.py
+ M xterra_loco/mjlab/terrains/__init__.py
+ M xterra_loco/mjlab/terrains/outdoor_terrain.py
+?? CLAUDE.md
+?? FIELD_ENVIRONMENT.md
+?? explain.md
+?? file_explain.md
+?? progress.md
+?? scripts/audit_field.py
+?? scripts/eval_realworld.py
+?? scripts/experiment.py
+?? scripts/export_final.py
+?? scripts/runpod/
+?? scripts/scorecard_dhav1w.py
+?? scripts/validate_field.py
+?? tests/
+?? xterra_loco/mjlab/rl/symmetry.py
+?? xterra_loco/mjlab/terrains/mixed_ground_terrain.py
+?? xterra_loco/mjlab/terrains/surfaces.py
+?? xterra_loco/velocity_reference.py
