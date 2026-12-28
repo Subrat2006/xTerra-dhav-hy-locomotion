@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-04",
+  "training_started": false,
+  "training_source_modified": false,
+  "rollouts": 12,
+  "duration_s_each": 13,
+  "policy_dt_s": 0.02,
+  "physics_dt_s": 0.0005,
+  "payload_representation": "rigid child body at z=0.10 m",
+  "cruise_window_s": [
+    6,
+    9
+  ],
+  "settling_tolerance_mps": 0.15,
+  "settling_hold_s": 1.0,
+  "inputs": {
+    "submission/final.pt": "6fe9e3c621d8b534640952b5823ed6e071c1641cfb510f034f3b9e7d655a597c",
+    "submission/deploy.yaml": "e92744b0e2029d8aa691649650bd11a19817b005c75b554c8ed9be7c7d69a691",
+    "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-04_03-27-30_hs_stroke_20261104_032725/model_5999.pt": "ffe00d733307fbd28b67f9e7389f12f588e9eea2192abbe3c5d70d2658ca1f0b",
+    "logs/him_rsl_rl/mjlab/highspeed/phase1/2026-11-04_03-27-30_hs_stroke_20261104_032725/params/deploy.yaml": "e5aa6bbd7f4a0c5e99705bdbfbe2a3b8b8baf79821ff19126f39d895c6ffe37a"
+  }
+}
